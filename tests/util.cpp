@@ -59,22 +59,22 @@ TEST_CASE("DRS", "[.util]") {
 }
 
 TEST_CASE("Log", "[.util]") {
-    REQUIRE(dxvk::log::fmt::hnd(nullptr) == "hnd=0x0");
+    REQUIRE(std::format("{}", dxvk::log::fmt::Handle{nullptr}) == "hnd=0x0");
     // Avoid different hex padding between MSVC and GCC
-    REQUIRE(dxvk::log::fmt::hnd((void*)0x1000000000000089) == "hnd=0x1000000000000089");
-    REQUIRE(dxvk::log::fmt::ptr(nullptr) == "nullptr");
-    REQUIRE(dxvk::log::fmt::ptr((void*)0x1000000000000089) == "ptr=0x1000000000000089");
-    REQUIRE(dxvk::log::fmt::flt(0) == "0.0");
-    REQUIRE(dxvk::log::fmt::flt(1) == "1.0");
-    REQUIRE(dxvk::log::fmt::flt(0.45) == "0.45");
-    REQUIRE(dxvk::log::fmt::flags(28) == "flags=0x001c");
+    REQUIRE(std::format("{}", dxvk::log::fmt::Handle{(void*)0x1000000000000089}) == "hnd=0x1000000000000089");
+    REQUIRE(std::format("{}", dxvk::log::fmt::Pointer{nullptr}) == "nullptr");
+    REQUIRE(std::format("{}", dxvk::log::fmt::Pointer{(void*)0x1000000000000089}) == "ptr=0x1000000000000089");
+    REQUIRE(std::format("{}", dxvk::log::fmt::Float{0}) == "0.0");
+    REQUIRE(std::format("{}", dxvk::log::fmt::Float{1}) == "1.0");
+    REQUIRE(std::format("{}", dxvk::log::fmt::Float{0.45}) == "0.45");
+    REQUIRE(std::format("{}", dxvk::log::fmt::Flags{28}) == "flags=0x001c");
 
     {
         NV_LATENCY_MARKER_PARAMS params{};
         params.version = NV_LATENCY_MARKER_PARAMS_VER1;
         params.frameID = 65;
         params.markerType = PC_LATENCY_PING;
-        REQUIRE(dxvk::log::fmt::nv_latency_marker_params(&params) == "{version=65624,frameID=65,markerType=PC_LATENCY_PING,rsvd}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65624,frameID=65,markerType=PC_LATENCY_PING,rsvd}");
     }
 
     {
@@ -83,13 +83,13 @@ TEST_CASE("Log", "[.util]") {
         params.frameID = 65;
         params.markerType = PC_LATENCY_PING;
         params.presentFrameID = 63;
-        REQUIRE(dxvk::log::fmt::nv_async_frame_marker_params(&params) == "{version=65624,frameID=65,markerType=PC_LATENCY_PING,presentFrameID=63,rsvd}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65624,frameID=65,markerType=PC_LATENCY_PING,presentFrameID=63,rsvd}");
     }
 
     {
         NV_VULKAN_GET_SLEEP_STATUS_PARAMS params{};
         params.version = NV_VULKAN_GET_SLEEP_STATUS_PARAMS_VER1;
-        REQUIRE(dxvk::log::fmt::nv_vk_get_sleep_status_params(&params) == "{version=65672,...,rsvd}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65672,...,rsvd}");
     }
 
     {
@@ -98,13 +98,13 @@ TEST_CASE("Log", "[.util]") {
         params.bLowLatencyMode = 1;
         params.bLowLatencyBoost = 0;
         params.minimumIntervalUs = 5555;
-        REQUIRE(dxvk::log::fmt::nv_vk_set_sleep_status_params(&params) == "{version=65580,bLowLatencyMode=1,bLowLatencyBoost=0,minimumIntervalUs=5555,rsvd}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65580,bLowLatencyMode=1,bLowLatencyBoost=0,minimumIntervalUs=5555,rsvd}");
     }
 
     {
         NV_VULKAN_LATENCY_RESULT_PARAMS params{};
         params.version = NV_VULKAN_LATENCY_RESULT_PARAMS_VER1;
-        REQUIRE(dxvk::log::fmt::nv_vk_latency_result_params(&params) == "{version=80936,...,rsvd}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=80936,...,rsvd}");
     }
 
     {
@@ -112,20 +112,24 @@ TEST_CASE("Log", "[.util]") {
         params.version = NV_VULKAN_LATENCY_MARKER_PARAMS_VER1;
         params.frameID = 65;
         params.markerType = VULKAN_PC_LATENCY_PING;
-        REQUIRE(dxvk::log::fmt::nv_vk_latency_marker_params(&params) == "{version=65624,frameID=65,markerType=8,rsvd}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65624,frameID=65,markerType=8,rsvd}");
     }
 
     {
         D3D12_CPU_DESCRIPTOR_HANDLE handle{};
-        auto ptr = dxvk::str::format(std::hex, handle.ptr);
-        REQUIRE(dxvk::log::fmt::d3d12_cpu_descriptor_handle(handle) == dxvk::str::format("{ptr=", dxvk::log::fmt::hex_prefix, ptr, "}"));
+#if defined(_MSC_VER)
+        constexpr auto expected = "{ptr=0x0}";
+#else
+        constexpr auto expected = "{ptr=0}";
+#endif
+        REQUIRE(std::format("{}", dxvk::log::fmt::Descriptor{handle.ptr}) == expected);
     }
 
     {
         NV_NGX_DLSS_OVERRIDE_GET_STATE_PARAMS params{};
         params.version = NV_NGX_DLSS_OVERRIDE_GET_STATE_PARAMS_VER1;
         params.processIdentifier = 5;
-        REQUIRE(dxvk::log::fmt::ngx_dlss_override_get_state_params(&params) == "{version=65600,processIdentifier=5}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65600,processIdentifier=5}");
     }
 
     {
@@ -134,7 +138,7 @@ TEST_CASE("Log", "[.util]") {
         params.processIdentifier = 5;
         params.feature = NV_NGX_DLSS_OVERRIDE_FEATURE_INDEX_FG;
         params.feedbackMask = NV_NGX_DLSS_OVERRIDE_FLAG_ENABLED | NV_NGX_DLSS_OVERRIDE_FLAG_DLL_EXISTS;
-        REQUIRE(dxvk::log::fmt::ngx_dlss_override_set_state_params(&params) == "{version=65592,processIdentifier=5,feature=3,feedbackMask=0x6}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65592,processIdentifier=5,feature=3,feedbackMask=0x6}");
     }
 }
 
