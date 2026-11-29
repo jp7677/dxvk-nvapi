@@ -2,11 +2,10 @@
 
 #include "../nvapi_private.h"
 #include "nvShaderExtnEnums.h"
-#include "util_string.h"
 
 namespace dxvk {
-    inline std::string fromCode(const uint32_t code) {
-        static const std::map<uint32_t, std::string> codes{
+    inline std::string_view opcodeName(const uint32_t code) {
+        static const std::map<uint32_t, std::string_view> codes{
             MAP_ENUM_VALUE(NV_EXTN_OP_SHFL),
             MAP_ENUM_VALUE(NV_EXTN_OP_SHFL_UP),
             MAP_ENUM_VALUE(NV_EXTN_OP_SHFL_DOWN),
@@ -98,6 +97,29 @@ namespace dxvk {
         };
 
         auto it = codes.find(code);
-        return it != codes.end() ? it->second : str::format("UNKNOWN_EXTN_OP/", code);
+        return it != codes.end() ? it->second : std::string_view{};
+    }
+
+    inline std::string fromCode(uint32_t code) {
+        if (auto name = opcodeName(code); !name.empty())
+            return std::string(name);
+
+        return std::format("UNKNOWN_EXTN_OP/{}", code);
+    }
+
+    namespace log::fmt {
+        struct ShaderOpcode {
+            uint32_t value;
+        };
     }
 }
+
+template <>
+struct std::formatter<dxvk::log::fmt::ShaderOpcode> {
+    constexpr auto parse(std::format_parse_context& ctx) { return ctx.begin(); }
+
+    auto format(dxvk::log::fmt::ShaderOpcode code, std::format_context& ctx) const {
+        auto name = dxvk::opcodeName(code.value);
+        return std::format_to(ctx.out(), "{}/{}", code.value, name.empty() ? "UNKNOWN_EXTN_OP" : name);
+    }
+};

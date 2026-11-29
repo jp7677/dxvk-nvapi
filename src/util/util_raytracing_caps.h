@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../nvapi_private.h"
+#include "util_enum_format.h"
 
 namespace dxvk {
-    inline std::string fromRaytracingCaps(const int32_t code) {
-        static const std::map<int32_t, std::string> codes{
+    inline std::string_view fromRaytracingCaps(NVAPI_D3D12_RAYTRACING_CAPS_TYPE code) {
+        static const std::map<NVAPI_D3D12_RAYTRACING_CAPS_TYPE, std::string_view> codes{
             MAP_ENUM_VALUE(NVAPI_D3D12_RAYTRACING_CAPS_TYPE_THREAD_REORDERING),
             MAP_ENUM_VALUE(NVAPI_D3D12_RAYTRACING_CAPS_TYPE_OPACITY_MICROMAP),
             MAP_ENUM_VALUE(NVAPI_D3D12_RAYTRACING_CAPS_TYPE_DISPLACEMENT_MICROMAP),
@@ -20,3 +20,6 @@ namespace dxvk {
         return it != codes.end() ? it->second : "UNKNOWN_NVAPI_D3D12_RAYTRACING_CAPS_TYPE";
     }
 }
+
+template <>
+struct std::formatter<NVAPI_D3D12_RAYTRACING_CAPS_TYPE> : dxvk::log::fmt::EnumFormatter<NVAPI_D3D12_RAYTRACING_CAPS_TYPE, dxvk::fromRaytracingCaps> {};
