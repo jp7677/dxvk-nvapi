@@ -41,7 +41,7 @@ NVOFAPI_FUNCTION CreateOpticalFlowVk(VkInstance vkInstance, VkPhysicalDevice vkP
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(vkInstance), log::fmt::hnd(vkPhysicalDevice), log::fmt::hnd(vkDevice), log::fmt::ptr(hOFInstance));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{vkInstance}, log::fmt::Handle{vkPhysicalDevice}, log::fmt::Handle{vkDevice}, log::fmt::Pointer{hOFInstance});
 
     std::scoped_lock lock(initializationMutex);
     if (resourceFactory == nullptr)
@@ -62,7 +62,7 @@ NVOFAPI_FUNCTION GetSurfaceFormatCountVk(NvOFHandle hOf, const NV_OF_BUFFER_USAG
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), bufferUsage, ofMode, log::fmt::ptr(pCount));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{hOf}, static_cast<int>(bufferUsage), static_cast<int>(ofMode), log::fmt::Pointer{pCount});
 
     return ErrorGeneric(n);
 }
@@ -71,7 +71,7 @@ NVOFAPI_FUNCTION GetSurfaceFormatVk(NvOFHandle hOf, const NV_OF_BUFFER_USAGE buf
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), bufferUsage, ofMode, log::fmt::ptr(pFormat));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{hOf}, static_cast<int>(bufferUsage), static_cast<int>(ofMode), log::fmt::Pointer{pFormat});
 
     return ErrorGeneric(n);
 }
@@ -80,7 +80,7 @@ NVOFAPI_FUNCTION RegisterResourceVk(NvOFHandle hOf, NV_OF_REGISTER_RESOURCE_PARA
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), log::fmt::ptr(registerParams));
+        log::trace(n, "{}, {}", log::fmt::Handle{hOf}, log::fmt::Pointer{registerParams});
 
     auto nvOF = reinterpret_cast<NvOFInstanceVk*>(hOf);
     nvOF->RegisterBuffer(registerParams);
@@ -91,7 +91,7 @@ NVOFAPI_FUNCTION UnregisterResourceVk(NV_OF_UNREGISTER_RESOURCE_PARAMS_VK* regis
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(registerParams));
+        log::trace(n, "{}", log::fmt::Pointer{registerParams});
 
     auto nvRes = reinterpret_cast<NvOFImage*>(registerParams->hOFGpuBuffer);
     delete nvRes;
@@ -103,7 +103,7 @@ NVOFAPI_FUNCTION ExecuteVk(NvOFHandle hOf, const NV_OF_EXECUTE_INPUT_PARAMS_VK* 
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), log::fmt::ptr(executeInParams), log::fmt::ptr(executeOutParams));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hOf}, log::fmt::Pointer{executeInParams}, log::fmt::Pointer{executeOutParams});
 
     auto nvOF = reinterpret_cast<NvOFInstanceVk*>(hOf);
 
@@ -119,18 +119,18 @@ NVOFAPI_CREATE_INSTANCE NvOFAPICreateInstanceVk(uint32_t apiVer, NV_OF_VK_API_FU
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, apiVer, log::fmt::ptr(functionList));
+        log::trace(n, "{}, {}", apiVer, log::fmt::Pointer{functionList});
 
-    log::info(str::format(
-        "DXVK-NVAPI ", DXVK_NVAPI_VERSION,
-        " NVOFAPI/VK",
-        " ", DXVK_NVAPI_BUILD_COMPILER,
-        " ", DXVK_NVAPI_BUILD_COMPILER_VERSION,
-        " ", DXVK_NVAPI_BUILD_TARGET,
-        " ", DXVK_NVAPI_BUILD_TYPE,
-        " (", env::getExecutableName(), ")"));
+    if (log::enabled())
+        log::info("DXVK-NVAPI {} NVOFAPI/VK {} {} {} {} ({})",
+            DXVK_NVAPI_VERSION,
+            DXVK_NVAPI_BUILD_COMPILER,
+            DXVK_NVAPI_BUILD_COMPILER_VERSION,
+            DXVK_NVAPI_BUILD_TARGET,
+            DXVK_NVAPI_BUILD_TYPE,
+            env::getExecutableName());
 
-    log::info(str::format("OFAPI Client Version: ", apiVerMajor, ".", apiVerMinor));
+    log::info("OFAPI Client Version: {}.{}", apiVerMajor, apiVerMinor);
 
     if (apiVerMajor != 5)
         return InvalidVersion(n);
