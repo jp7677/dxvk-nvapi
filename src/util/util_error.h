@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../nvapi_private.h"
+#include "util_enum_format.h"
 
 namespace dxvk {
-    inline std::string fromErrorNr(const int16_t errorNr) {
-        static const std::map<int16_t, std::string> errors{
+    inline std::string_view statusName(NvAPI_Status status) {
+        static const std::map<NvAPI_Status, std::string_view> errors{
             MAP_ENUM_VALUE(NVAPI_ERROR),
             MAP_ENUM_VALUE(NVAPI_LIBRARY_NOT_FOUND),
             MAP_ENUM_VALUE(NVAPI_NO_IMPLEMENTATION),
@@ -166,7 +166,10 @@ namespace dxvk {
             MAP_ENUM_VALUE(NVAPI_INVALID_OUTPUT_WIRE_FORMAT),
         };
 
-        auto it = errors.find(errorNr);
+        auto it = errors.find(status);
         return it != errors.end() ? it->second : "UNKNOWN_ERROR";
     }
 }
+
+template <>
+struct std::formatter<NvAPI_Status> : dxvk::log::fmt::EnumFormatter<NvAPI_Status, dxvk::statusName> {};

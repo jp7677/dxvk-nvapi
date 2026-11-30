@@ -18,7 +18,7 @@ namespace dxvk::str {
 
     void copynvus(NvAPI_UnicodeString dst, NvAPI_UnicodeString src);
 
-    void tonvss(NvAPI_ShortString nvss, std::string str);
+    void tonvss(NvAPI_ShortString nvss, std::string_view str);
 
     inline void append(std::stringstream&) {}
 

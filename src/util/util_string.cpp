@@ -41,9 +41,12 @@ namespace dxvk::str {
         w.copy(reinterpret_cast<wchar_t*>(dst), std::min(w.size(), static_cast<size_t>(NVAPI_UNICODE_STRING_MAX)));
     }
 
-    void tonvss(NvAPI_ShortString nvss, std::string str) {
-        str.resize(NVAPI_SHORT_STRING_MAX - 1);
-        strcpy(nvss, str.c_str());
+    void tonvss(NvAPI_ShortString nvss, std::string_view str) {
+        auto prefix = str.substr(0, NVAPI_SHORT_STRING_MAX - 1);
+        auto length = std::min(prefix.size(), prefix.find('\0'));
+        if (length)
+            std::memmove(nvss, prefix.data(), length);
+        nvss[length] = '\0';
     }
 
     std::string fromnullable(const char* str) {

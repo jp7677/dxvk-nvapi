@@ -17,7 +17,7 @@ NVAPI_FUNCTION NvAPI_EnumLogicalGPUs(NvLogicalGpuHandle nvGPUHandle[NVAPI_MAX_LO
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(nvGPUHandle), log::fmt::ptr(pGpuCount));
+        log::trace(n, "{}, {}", log::fmt::Pointer{nvGPUHandle}, log::fmt::Pointer{pGpuCount});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -37,7 +37,7 @@ NVAPI_FUNCTION NvAPI_EnumPhysicalGPUs(NvPhysicalGpuHandle nvGPUHandle[NVAPI_MAX_
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(nvGPUHandle), log::fmt::ptr(pGpuCount));
+        log::trace(n, "{}, {}", log::fmt::Pointer{nvGPUHandle}, log::fmt::Pointer{pGpuCount});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -57,7 +57,7 @@ NVAPI_FUNCTION NvAPI_EnumTCCPhysicalGPUs(NvPhysicalGpuHandle nvGPUHandle[NVAPI_M
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(nvGPUHandle), log::fmt::ptr(pGpuCount));
+        log::trace(n, "{}, {}", log::fmt::Pointer{nvGPUHandle}, log::fmt::Pointer{pGpuCount});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -78,7 +78,7 @@ NVAPI_FUNCTION NvAPI_GetGPUIDfromPhysicalGPU(NvPhysicalGpuHandle hPhysicalGpu, N
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pGpuId));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pGpuId});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -100,7 +100,7 @@ NVAPI_FUNCTION NvAPI_GetPhysicalGPUFromGPUID(NvU32 gpuId, NvPhysicalGpuHandle* h
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, gpuId, log::fmt::ptr(hPhysicalGpu));
+        log::trace(n, "{}, {}", gpuId, log::fmt::Pointer{hPhysicalGpu});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -125,7 +125,7 @@ NVAPI_FUNCTION NvAPI_GetDisplayDriverVersion(NvDisplayHandle hNvDisplay, NV_DISP
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hNvDisplay), log::fmt::ptr(pVersion));
+        log::trace(n, "{}, {}", log::fmt::Handle{hNvDisplay}, log::fmt::Pointer{pVersion});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -140,7 +140,7 @@ NVAPI_FUNCTION NvAPI_GetDisplayDriverVersion(NvDisplayHandle hNvDisplay, NV_DISP
     auto adapter = nvapiAdapterRegistry->GetFirstAdapter();
     pVersion->drvVersion = adapter->GetDriverVersion();
     pVersion->bldChangeListNum = 0;
-    str::tonvss(pVersion->szBuildBranchString, str::format("r", NVAPI_SDK_VERSION, "_", DXVK_NVAPI_VERSION));
+    str::tonvss(pVersion->szBuildBranchString, std::format("r{}_{}", NVAPI_SDK_VERSION, DXVK_NVAPI_VERSION));
     str::tonvss(pVersion->szAdapterString, adapter->GetDeviceName());
 
     return Ok(n);
@@ -150,7 +150,7 @@ NVAPI_FUNCTION NvAPI_GetLogicalGPUFromPhysicalGPU(NvPhysicalGpuHandle hPhysicalG
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGPU), log::fmt::ptr(pLogicalGPU));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGPU}, log::fmt::Pointer{pLogicalGPU});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -171,7 +171,7 @@ NVAPI_FUNCTION NvAPI_GetLogicalGPUFromDisplay(NvDisplayHandle hNvDisp, NvLogical
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hNvDisp), log::fmt::ptr(pLogicalGPU));
+        log::trace(n, "{}, {}", log::fmt::Handle{hNvDisp}, log::fmt::Pointer{pLogicalGPU});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -192,7 +192,7 @@ NVAPI_FUNCTION NvAPI_GetPhysicalGPUsFromLogicalGPU(NvLogicalGpuHandle hLogicalGP
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hLogicalGPU), log::fmt::ptr(hPhysicalGPU), log::fmt::ptr(pGpuCount));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hLogicalGPU}, log::fmt::Pointer{hPhysicalGPU}, log::fmt::Pointer{pGpuCount});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -214,7 +214,7 @@ NVAPI_FUNCTION NvAPI_GetPhysicalGPUsFromDisplay(NvDisplayHandle hNvDisp, NvPhysi
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hNvDisp), log::fmt::ptr(nvGPUHandle), log::fmt::ptr(pGpuCount));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hNvDisp}, log::fmt::Pointer{nvGPUHandle}, log::fmt::Pointer{pGpuCount});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -236,7 +236,7 @@ NVAPI_FUNCTION NvAPI_EnumNvidiaDisplayHandle(NvU32 thisEnum, NvDisplayHandle* pN
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, thisEnum, log::fmt::ptr(pNvDispHandle));
+        log::trace(n, "{}, {}", thisEnum, log::fmt::Pointer{pNvDispHandle});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -246,28 +246,28 @@ NVAPI_FUNCTION NvAPI_EnumNvidiaDisplayHandle(NvU32 thisEnum, NvDisplayHandle* pN
 
     auto output = nvapiAdapterRegistry->GetOutput(thisEnum);
     if (!output)
-        return EndEnumeration(str::format(n, " (", thisEnum, ")"));
+        return EndEnumeration(n, "{}", thisEnum);
 
     *pNvDispHandle = reinterpret_cast<NvDisplayHandle>(output);
 
-    return Ok(str::format(n, " (", thisEnum, ")"));
+    return Ok(n, "{}", thisEnum);
 }
 
 NVAPI_FUNCTION NvAPI_EnumNvidiaUnAttachedDisplayHandle(NvU32 thisEnum, NvUnAttachedDisplayHandle* pNvUnAttachedDispHandle) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, thisEnum, log::fmt::ptr(pNvUnAttachedDispHandle));
+        log::trace(n, "{}, {}", thisEnum, log::fmt::Pointer{pNvUnAttachedDispHandle});
 
     // DXVK does not know about unattached displays
-    return EndEnumeration(str::format(n, " (", thisEnum, ")"));
+    return EndEnumeration(n, "{}", thisEnum);
 }
 
 NVAPI_FUNCTION NvAPI_GetAssociatedNvidiaDisplayName(NvDisplayHandle NvDispHandle, NvAPI_ShortString szDisplayName) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(NvDispHandle), log::fmt::ptr(szDisplayName));
+        log::trace(n, "{}, {}", log::fmt::Handle{NvDispHandle}, log::fmt::Pointer{szDisplayName});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -288,7 +288,7 @@ NVAPI_FUNCTION NvAPI_GetAssociatedNvidiaDisplayHandle(const char* szDisplayName,
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(szDisplayName), log::fmt::ptr(pNvDispHandle));
+        log::trace(n, "{}, {}", log::fmt::Pointer{szDisplayName}, log::fmt::Pointer{pNvDispHandle});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -309,7 +309,7 @@ NVAPI_FUNCTION NvAPI_GetInterfaceVersionString(NvAPI_ShortString szDesc) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(szDesc));
+        log::trace(n, "{}", log::fmt::Pointer{szDesc});
 
     if (!szDesc)
         return InvalidArgument(n);
@@ -324,15 +324,14 @@ NVAPI_FUNCTION NvAPI_GetErrorMessage(NvAPI_Status nr, NvAPI_ShortString szDesc) 
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, nr, log::fmt::ptr(szDesc));
+        log::trace(n, "{}, {}", nr, log::fmt::Pointer{szDesc});
 
     if (!szDesc)
         return InvalidArgument(n);
 
-    auto error = fromErrorNr(nr);
-    str::tonvss(szDesc, error);
+    str::tonvss(szDesc, statusName(nr));
 
-    return Ok(str::format(n, " (", nr, "/", error, ")"));
+    return Ok(n, "{}", nr);
 }
 
 NVAPI_FUNCTION NvAPI_Unload() {
@@ -363,14 +362,14 @@ NVAPI_FUNCTION NvAPI_Initialize() {
     if (++initializationCount > 1)
         return Ok(n);
 
-    log::info(str::format(
-        "DXVK-NVAPI ", DXVK_NVAPI_VERSION,
-        " NVAPI",
-        " ", DXVK_NVAPI_BUILD_COMPILER,
-        " ", DXVK_NVAPI_BUILD_COMPILER_VERSION,
-        " ", DXVK_NVAPI_BUILD_TARGET,
-        " ", DXVK_NVAPI_BUILD_TYPE,
-        " (", env::getExecutableName(), ")"));
+    if (log::enabled())
+        log::info("DXVK-NVAPI {} NVAPI {} {} {} {} ({})",
+            DXVK_NVAPI_VERSION,
+            DXVK_NVAPI_BUILD_COMPILER,
+            DXVK_NVAPI_BUILD_COMPILER_VERSION,
+            DXVK_NVAPI_BUILD_TARGET,
+            DXVK_NVAPI_BUILD_TYPE,
+            env::getExecutableName());
 
     if (!resourceFactory)
         resourceFactory = std::make_unique<NvapiResourceFactory>();
