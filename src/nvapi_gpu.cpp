@@ -10,7 +10,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetConnectedDisplayIds(NvPhysicalGpuHandle hPhysicalGpu
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pDisplayIds), log::fmt::ptr(pDisplayIdCount), log::fmt::flags(flags));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pDisplayIds}, log::fmt::Pointer{pDisplayIdCount}, log::fmt::Flags{flags});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -62,7 +62,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetCurrentPCIEDownstreamWidth(NvPhysicalGpuHandle hPhys
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pWidth));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pWidth});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -80,7 +80,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetCurrentPCIEDownstreamWidth(NvPhysicalGpuHandle hPhys
 
     auto nvmlDevice = adapter->GetNvmlDevice();
     if (!nvmlDevice)
-        return HandleInvalidated(str::format(n, ": NVML available but current adapter is not NVML compatible"), alreadyLoggedHandleInvalidated);
+        return HandleInvalidated(n, alreadyLoggedHandleInvalidated, "NVML available but current adapter is not NVML compatible");
 
     unsigned int width;
     switch (auto result = nvml->DeviceGetCurrPcieLinkWidth(nvmlDevice, &width)) {
@@ -94,7 +94,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetCurrentPCIEDownstreamWidth(NvPhysicalGpuHandle hPhys
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 }
 
@@ -105,7 +105,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetIRQ(NvPhysicalGpuHandle hPhysicalGpu, NvU32* pIRQ) {
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pIRQ));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pIRQ});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -123,7 +123,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetIRQ(NvPhysicalGpuHandle hPhysicalGpu, NvU32* pIRQ) {
 
     auto nvmlDevice = adapter->GetNvmlDevice();
     if (!nvmlDevice)
-        return HandleInvalidated(str::format(n, ": NVML available but current adapter is not NVML compatible"), alreadyLoggedHandleInvalidated);
+        return HandleInvalidated(n, alreadyLoggedHandleInvalidated, "NVML available but current adapter is not NVML compatible");
 
     unsigned int irq;
     switch (auto result = nvml->DeviceGetIrqNum(nvmlDevice, &irq)) {
@@ -137,7 +137,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetIRQ(NvPhysicalGpuHandle hPhysicalGpu, NvU32* pIRQ) {
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 }
 
@@ -148,7 +148,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetGpuCoreCount(NvPhysicalGpuHandle hPhysicalGpu, NvU32
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pCount));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pCount});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -170,7 +170,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetGpuCoreCount(NvPhysicalGpuHandle hPhysicalGpu, NvU32
 
     auto nvmlDevice = adapter->GetNvmlDevice();
     if (!nvmlDevice)
-        return HandleInvalidated(str::format(n, ": NVML available but current adapter is not NVML compatible"), alreadyLoggedHandleInvalidated);
+        return HandleInvalidated(n, alreadyLoggedHandleInvalidated, "NVML available but current adapter is not NVML compatible");
 
     unsigned int cores;
     switch (auto result = nvml->DeviceGetNumGpuCores(nvmlDevice, &cores)) {
@@ -184,7 +184,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetGpuCoreCount(NvPhysicalGpuHandle hPhysicalGpu, NvU32
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 }
 
@@ -192,7 +192,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetGPUType(NvPhysicalGpuHandle hPhysicalGpu, NV_GPU_TYP
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pGpuType));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pGpuType});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -213,7 +213,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetSystemType(NvPhysicalGpuHandle hPhysicalGpu, NV_SYST
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pSystemType));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pSystemType});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -230,7 +230,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetPCIIdentifiers(NvPhysicalGpuHandle hPhysicalGpu, NvU
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pDeviceId), log::fmt::ptr(pSubSystemId), log::fmt::ptr(pRevisionId), log::fmt::ptr(pExtDeviceId));
+        log::trace(n, "{}, {}, {}, {}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pDeviceId}, log::fmt::Pointer{pSubSystemId}, log::fmt::Pointer{pRevisionId}, log::fmt::Pointer{pExtDeviceId});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -254,7 +254,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetFullName(NvPhysicalGpuHandle hPhysicalGpu, NvAPI_Sho
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(szName));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{szName});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -275,7 +275,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetBusId(NvPhysicalGpuHandle hPhysicalGpu, NvU32* pBusI
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pBusId));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pBusId});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -296,7 +296,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetBusSlotId(NvPhysicalGpuHandle hPhysicalGpu, NvU32* p
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pBusSlotId));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pBusSlotId});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -320,7 +320,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetBusType(NvPhysicalGpuHandle hPhysicalGpu, NV_GPU_BUS
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pBusType));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pBusType});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -355,7 +355,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetPhysicalFrameBufferSize(NvPhysicalGpuHandle hPhysica
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pSize));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pSize});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -376,7 +376,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetVirtualFrameBufferSize(NvPhysicalGpuHandle hPhysical
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pSize));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pSize});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -398,7 +398,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetMemoryInfo(NvPhysicalGpuHandle hPhysicalGpu, NV_DISP
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pMemoryInfo));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pMemoryInfo});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -444,7 +444,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetMemoryInfoEx(NvPhysicalGpuHandle hPhysicalGpu, NV_GP
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pMemoryInfo));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pMemoryInfo});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -490,7 +490,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetAdapterIdFromPhysicalGpu(NvPhysicalGpuHandle hPhysic
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pOSAdapterId));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pOSAdapterId});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -515,7 +515,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetLogicalGpuInfo(NvLogicalGpuHandle hLogicalGpu, NV_LO
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hLogicalGpu), log::fmt::ptr(pLogicalGpuData));
+        log::trace(n, "{}, {}", log::fmt::Handle{hLogicalGpu}, log::fmt::Pointer{pLogicalGpuData});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -551,7 +551,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetUUID(NvPhysicalGpuHandle hPhysicalGpu, NV_GPU_UUID* 
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pGpuUuid));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pGpuUuid});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -580,7 +580,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetArchInfo(NvPhysicalGpuHandle hPhysicalGpu, NV_GPU_AR
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pGpuArchInfo));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pGpuArchInfo});
 
     auto returnAddress = _ReturnAddress();
 
@@ -649,7 +649,7 @@ NVAPI_FUNCTION NvAPI_GPU_CudaEnumComputeCapableGpus(NV_COMPUTE_GPU_TOPOLOGY* pCo
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pComputeTopo));
+        log::trace(n, "{}", log::fmt::Pointer{pComputeTopo});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -693,7 +693,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetGPUInfo(NvPhysicalGpuHandle hPhysicalGpu, NV_GPU_INF
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pGpuInfo));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pGpuInfo});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -731,7 +731,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetVbiosVersionString(NvPhysicalGpuHandle hPhysicalGpu,
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(szBiosRevision));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{szBiosRevision});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -763,7 +763,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetVbiosVersionString(NvPhysicalGpuHandle hPhysicalGpu,
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 }
 
@@ -774,7 +774,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetDynamicPstatesInfoEx(NvPhysicalGpuHandle hPhysicalGp
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pDynamicPstatesInfoEx));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pDynamicPstatesInfoEx});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -803,7 +803,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetDynamicPstatesInfoEx(NvPhysicalGpuHandle hPhysicalGp
 
     auto nvmlDevice = adapter->GetNvmlDevice();
     if (!nvmlDevice)
-        return HandleInvalidated(str::format(n, ": NVML available but current adapter is not NVML compatible"), alreadyLoggedHandleInvalidated);
+        return HandleInvalidated(n, alreadyLoggedHandleInvalidated, "NVML available but current adapter is not NVML compatible");
 
     nvmlGpuDynamicPstatesInfo_t gpuDynamicPstatesInfo{};
     auto result = nvml->DeviceGetDynamicPstatesInfo(nvmlDevice, &gpuDynamicPstatesInfo);
@@ -833,7 +833,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetDynamicPstatesInfoEx(NvPhysicalGpuHandle hPhysicalGp
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 
     nvmlUtilization_t utilization{};
@@ -864,7 +864,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetDynamicPstatesInfoEx(NvPhysicalGpuHandle hPhysicalGp
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 }
 
@@ -875,7 +875,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetThermalSettings(NvPhysicalGpuHandle hPhysicalGpu, Nv
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), sensorIndex, log::fmt::ptr(pThermalSettings));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hPhysicalGpu}, sensorIndex, log::fmt::Pointer{pThermalSettings});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -907,7 +907,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetThermalSettings(NvPhysicalGpuHandle hPhysicalGpu, Nv
             return Ok(n, alreadyLoggedOk);
         }
 
-        return HandleInvalidated(str::format(n, ": NVML available but current adapter is not NVML compatible"), alreadyLoggedHandleInvalidated);
+        return HandleInvalidated(n, alreadyLoggedHandleInvalidated, "NVML available but current adapter is not NVML compatible");
     }
 
     unsigned int sensors;
@@ -948,7 +948,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetThermalSettings(NvPhysicalGpuHandle hPhysicalGpu, Nv
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 
     if (sensorIndex != 0 && sensorIndex != NVAPI_THERMAL_TARGET_ALL) {
@@ -977,7 +977,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetThermalSettings(NvPhysicalGpuHandle hPhysicalGpu, Nv
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 }
 
@@ -988,7 +988,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetTachReading(NvPhysicalGpuHandle hPhysicalGPU, NvU32*
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGPU), log::fmt::ptr(pValue));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGPU}, log::fmt::Pointer{pValue});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -1006,7 +1006,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetTachReading(NvPhysicalGpuHandle hPhysicalGPU, NvU32*
 
     auto nvmlDevice = adapter->GetNvmlDevice();
     if (!nvmlDevice)
-        return HandleInvalidated(str::format(n, ": NVML available but current adapter is not NVML compatible"), alreadyLoggedHandleInvalidated);
+        return HandleInvalidated(n, alreadyLoggedHandleInvalidated, "NVML available but current adapter is not NVML compatible");
 
     nvmlFanSpeedInfo_t fanSpeedInfo{};
     fanSpeedInfo.fan = 0; // Use first fan index, since GetTachReading doesn't support fan indices
@@ -1020,7 +1020,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetTachReading(NvPhysicalGpuHandle hPhysicalGPU, NvU32*
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 }
 
@@ -1031,7 +1031,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetCurrentPstate(NvPhysicalGpuHandle hPhysicalGpu, NV_G
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pCurrentPstate));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pCurrentPstate});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -1053,7 +1053,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetCurrentPstate(NvPhysicalGpuHandle hPhysicalGpu, NV_G
 
     auto nvmlDevice = adapter->GetNvmlDevice();
     if (!nvmlDevice)
-        return HandleInvalidated(str::format(n, ": NVML available but current adapter is not NVML compatible"), alreadyLoggedHandleInvalidated);
+        return HandleInvalidated(n, alreadyLoggedHandleInvalidated, "NVML available but current adapter is not NVML compatible");
 
     nvmlPstates_t pState{};
     switch (auto result = nvml->DeviceGetPerformanceState(nvmlDevice, &pState)) {
@@ -1067,7 +1067,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetCurrentPstate(NvPhysicalGpuHandle hPhysicalGpu, NV_G
         case NVML_ERROR_GPU_IS_LOST:
             return HandleInvalidated(n);
         default:
-            return Error(str::format(n, ": ", nvml->ErrorString(result)));
+            return Error(n, "{}", nvml->ErrorString(result));
     }
 }
 
@@ -1084,7 +1084,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetAllClockFrequencies(NvPhysicalGpuHandle hPhysicalGpu
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pClkFreqs));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pClkFreqs});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -1119,7 +1119,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetAllClockFrequencies(NvPhysicalGpuHandle hPhysicalGpu
 
     auto nvmlDevice = adapter->GetNvmlDevice();
     if (!nvmlDevice)
-        return HandleInvalidated(str::format(n, ": NVML available but current adapter is not NVML compatible"), alreadyLoggedHandleInvalidated);
+        return HandleInvalidated(n, alreadyLoggedHandleInvalidated, "NVML available but current adapter is not NVML compatible");
 
     // Reset all clock data for all domains
     for (auto& domain : pClkFreqs->domain) {
@@ -1154,7 +1154,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetAllClockFrequencies(NvPhysicalGpuHandle hPhysicalGpu
             case NVML_ERROR_GPU_IS_LOST:
                 return HandleInvalidated(n);
             default:
-                return Error(str::format(n, ": ", nvml->ErrorString(result)));
+                return Error(n, "{}", nvml->ErrorString(result));
         }
     }
 
@@ -1170,7 +1170,7 @@ NVAPI_FUNCTION NvAPI_GPU_GetPstates20(NvPhysicalGpuHandle hPhysicalGpu, NV_GPU_P
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hPhysicalGpu), log::fmt::ptr(pPstatesInfo));
+        log::trace(n, "{}, {}", log::fmt::Handle{hPhysicalGpu}, log::fmt::Pointer{pPstatesInfo});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
