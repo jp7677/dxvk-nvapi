@@ -41,7 +41,7 @@ NVOFAPI_FUNCTION CreateOpticalFlowD3D12(ID3D12Device* pD3D12Device, NvOFHandle* 
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pD3D12Device), log::fmt::ptr(hOFInstance));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pD3D12Device}, log::fmt::Pointer{hOFInstance});
 
     std::scoped_lock lock(initializationMutex);
     if (resourceFactory == nullptr)
@@ -51,7 +51,7 @@ NVOFAPI_FUNCTION CreateOpticalFlowD3D12(ID3D12Device* pD3D12Device, NvOFHandle* 
     try {
         nvOF = new NvOFInstanceD3D12(*resourceFactory, pD3D12Device);
     } catch (std::exception const& e) {
-        log::info(str::format("CreateOpticalFlowD3D12 exception, ", e.what()));
+        log::info("CreateOpticalFlowD3D12 exception, {}", e.what());
         return ErrorGeneric(n);
     }
 
@@ -68,7 +68,7 @@ NVOFAPI_FUNCTION GetSurfaceFormatCountD3D12(NvOFHandle hOf, const NV_OF_BUFFER_U
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), bufferUsage, ofMode, log::fmt::ptr(pCount));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{hOf}, static_cast<int>(bufferUsage), static_cast<int>(ofMode), log::fmt::Pointer{pCount});
 
     *pCount = 1;
     return Success(n);
@@ -78,7 +78,7 @@ NVOFAPI_FUNCTION GetSurfaceFormatD3D12(NvOFHandle hOf, const NV_OF_BUFFER_USAGE 
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), bufferUsage, ofMode, log::fmt::ptr(pFormat));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{hOf}, static_cast<int>(bufferUsage), static_cast<int>(ofMode), log::fmt::Pointer{pFormat});
 
     if (bufferUsage == NV_OF_BUFFER_USAGE_INPUT)
         *pFormat = DXGI_FORMAT_R8_UNORM;
@@ -91,7 +91,7 @@ NVOFAPI_FUNCTION RegisterResourceD3D12(NvOFHandle hOf, NV_OF_REGISTER_RESOURCE_P
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), log::fmt::ptr(registerParams));
+        log::trace(n, "{}, {}", log::fmt::Handle{hOf}, log::fmt::Pointer{registerParams});
 
     auto nvOF = reinterpret_cast<NvOFInstanceD3D12*>(hOf);
 
@@ -103,7 +103,7 @@ NVOFAPI_FUNCTION UnregisterResourceD3D12(NV_OF_UNREGISTER_RESOURCE_PARAMS_D3D12*
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(registerParams));
+        log::trace(n, "{}", log::fmt::Pointer{registerParams});
 
     auto nvRes = reinterpret_cast<NvOFImage*>(registerParams->hOFGpuBuffer);
     delete nvRes;
@@ -115,7 +115,7 @@ NVOFAPI_FUNCTION ExecuteD3D12(NvOFHandle hOf, const NV_OF_EXECUTE_INPUT_PARAMS_D
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), log::fmt::ptr(executeInParams), log::fmt::ptr(executeOutParams));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hOf}, log::fmt::Pointer{executeInParams}, log::fmt::Pointer{executeOutParams});
 
     auto nvOF = reinterpret_cast<NvOFInstanceD3D12*>(hOf);
 
@@ -130,17 +130,17 @@ NVOFAPI_FUNCTION NvOFAPICreateInstanceD3D12(uint32_t apiVer, NV_OF_D3D12_API_FUN
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, apiVer, log::fmt::ptr(functionList));
+        log::trace(n, "{}, {}", apiVer, log::fmt::Pointer{functionList});
 
-    log::info(str::format(
-        "DXVK-NVAPI ", DXVK_NVAPI_VERSION,
-        " NVOFAPI/D3D12",
-        " ", DXVK_NVAPI_BUILD_COMPILER,
-        " ", DXVK_NVAPI_BUILD_COMPILER_VERSION,
-        " ", DXVK_NVAPI_BUILD_TARGET,
-        " ", DXVK_NVAPI_BUILD_TYPE,
-        " (", env::getExecutableName(), ")"));
-    log::info(str::format("OFAPI Client Version: ", apiVerMajor, ".", apiVerMinor));
+    if (log::enabled())
+        log::info("DXVK-NVAPI {} NVOFAPI/D3D12 {} {} {} {} ({})",
+            DXVK_NVAPI_VERSION,
+            DXVK_NVAPI_BUILD_COMPILER,
+            DXVK_NVAPI_BUILD_COMPILER_VERSION,
+            DXVK_NVAPI_BUILD_TARGET,
+            DXVK_NVAPI_BUILD_TYPE,
+            env::getExecutableName());
+    log::info("OFAPI Client Version: {}.{}", apiVerMajor, apiVerMinor);
 
     if (apiVerMajor != 5)
         return InvalidVersion(n);
