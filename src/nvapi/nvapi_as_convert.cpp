@@ -20,7 +20,7 @@ namespace dxvk {
             static_cast<D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAGS>(0x100);
 
         if (nvapiFlags & ~allFlags) {
-            log::info(str::format("Unsupported NVAPI build flags: ", nvapiFlags));
+            log::info("Unsupported NVAPI build flags: {}", static_cast<unsigned>(nvapiFlags));
             return NVAPI_INVALID_ARGUMENT;
         }
 
@@ -86,7 +86,7 @@ namespace dxvk {
                 d3d12Type = D3D12_VK_EXT_RAYTRACING_GEOMETRY_TYPE_LSS_NVAPI;
                 return NVAPI_OK;
             default:
-                log::info(str::format("Unsupported NVAPI_D3D12_RAYTRACING_GEOMETRY_TYPE_ ", nvapiType));
+                log::info("Unsupported NVAPI_D3D12_RAYTRACING_GEOMETRY_TYPE_ {}", static_cast<int>(nvapiType));
                 return NVAPI_INVALID_ARGUMENT;
         }
     }
@@ -105,7 +105,7 @@ namespace dxvk {
             NVAPI_D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_BUILD_FLAG_PREFER_FAST_TRACE | NVAPI_D3D12_RAYTRACING_OPACITY_MICROMAP_ARRAY_BUILD_FLAG_PREFER_FAST_BUILD);
 
         if (nvapiFlags & ~allFlags) {
-            log::info(str::format("Unsupported NVAPI OMM-Array build flags: ", nvapiFlags));
+            log::info("Unsupported NVAPI OMM-Array build flags: {}", static_cast<unsigned>(nvapiFlags));
             return NVAPI_INVALID_ARGUMENT;
         }
 
@@ -179,8 +179,7 @@ namespace dxvk {
                 switch (nvapiGeomDesc.type) {
                     case NVAPI_D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES_EX:
                         if (usesStride && nvapiDesc.geometryDescStrideInBytes < offsetof(NVAPI_D3D12_RAYTRACING_GEOMETRY_DESC_EX, triangles) + sizeof(D3D12_RAYTRACING_GEOMETRY_TRIANGLES_DESC)) {
-                            log::info(str::format("geometryDescStrideInBytes ", nvapiDesc.geometryDescStrideInBytes,
-                                " too small for TRIANGLES geometry."));
+                            log::info("geometryDescStrideInBytes {} too small for TRIANGLES geometry.", nvapiDesc.geometryDescStrideInBytes);
                             return NVAPI_INVALID_ARGUMENT;
                         }
 
@@ -189,8 +188,7 @@ namespace dxvk {
 
                     case NVAPI_D3D12_RAYTRACING_GEOMETRY_TYPE_PROCEDURAL_PRIMITIVE_AABBS_EX:
                         if (usesStride && nvapiDesc.geometryDescStrideInBytes < offsetof(NVAPI_D3D12_RAYTRACING_GEOMETRY_DESC_EX, aabbs) + sizeof(D3D12_RAYTRACING_GEOMETRY_AABBS_DESC)) {
-                            log::info(str::format("geometryDescStrideInBytes ", nvapiDesc.geometryDescStrideInBytes,
-                                " too small for AABBS geometry."));
+                            log::info("geometryDescStrideInBytes {} too small for AABBS geometry.", nvapiDesc.geometryDescStrideInBytes);
                             return NVAPI_INVALID_ARGUMENT;
                         }
 
@@ -203,8 +201,7 @@ namespace dxvk {
                             return NVAPI_NOT_SUPPORTED;
                         }
                         if (usesStride && nvapiDesc.geometryDescStrideInBytes < offsetof(NVAPI_D3D12_RAYTRACING_GEOMETRY_DESC_EX, ommTriangles) + sizeof(NVAPI_D3D12_RAYTRACING_GEOMETRY_OMM_TRIANGLES_DESC)) {
-                            log::info(str::format("geometryDescStrideInBytes ", nvapiDesc.geometryDescStrideInBytes,
-                                " too small for OMM_TRIANGLES geometry."));
+                            log::info("geometryDescStrideInBytes {} too small for OMM_TRIANGLES geometry.", nvapiDesc.geometryDescStrideInBytes);
                             return NVAPI_INVALID_ARGUMENT;
                         }
 
@@ -228,8 +225,7 @@ namespace dxvk {
                             return NVAPI_NOT_SUPPORTED;
                         }
                         if (usesStride && nvapiDesc.geometryDescStrideInBytes < offsetof(NVAPI_D3D12_RAYTRACING_GEOMETRY_DESC_EX, spheres) + sizeof(NVAPI_D3D12_RAYTRACING_GEOMETRY_SPHERES_DESC)) {
-                            log::info(str::format("geometryDescStrideInBytes ", nvapiDesc.geometryDescStrideInBytes,
-                                " too small for SPHERES geometry."));
+                            log::info("geometryDescStrideInBytes {} too small for SPHERES geometry.", nvapiDesc.geometryDescStrideInBytes);
                             return NVAPI_INVALID_ARGUMENT;
                         }
 
@@ -245,8 +241,7 @@ namespace dxvk {
                             return NVAPI_NOT_SUPPORTED;
                         }
                         if (usesStride && nvapiDesc.geometryDescStrideInBytes < offsetof(NVAPI_D3D12_RAYTRACING_GEOMETRY_DESC_EX, lss) + sizeof(NVAPI_D3D12_RAYTRACING_GEOMETRY_LSS_DESC)) {
-                            log::info(str::format("geometryDescStrideInBytes ", nvapiDesc.geometryDescStrideInBytes,
-                                " too small for LSS geometry."));
+                            log::info("geometryDescStrideInBytes {} too small for LSS geometry.", nvapiDesc.geometryDescStrideInBytes);
                             return NVAPI_INVALID_ARGUMENT;
                         }
 
@@ -257,7 +252,7 @@ namespace dxvk {
                     }
 
                     default:
-                        log::info(str::format("Unsupported geometry type ", nvapiGeomDesc.type));
+                        log::info("Unsupported geometry type {}", static_cast<int>(nvapiGeomDesc.type));
                         return NVAPI_INVALID_ARGUMENT;
                 }
             }
