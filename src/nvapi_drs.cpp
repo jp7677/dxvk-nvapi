@@ -15,7 +15,7 @@ NVAPI_FUNCTION NvAPI_DRS_CreateSession(NvDRSSessionHandle* phSession) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(phSession));
+        log::trace(n, "{}", log::fmt::Pointer{phSession});
 
     if (!phSession)
         return InvalidArgument(n);
@@ -29,7 +29,7 @@ NVAPI_FUNCTION NvAPI_DRS_LoadSettings(NvDRSSessionHandle hSession) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession));
+        log::trace(n, "{}", log::fmt::Handle{hSession});
 
     return Ok(n);
 }
@@ -38,7 +38,7 @@ NVAPI_FUNCTION NvAPI_DRS_SaveSettings(NvDRSSessionHandle hSession) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession));
+        log::trace(n, "{}", log::fmt::Handle{hSession});
 
     return NotSupported(n);
 }
@@ -47,7 +47,7 @@ NVAPI_FUNCTION NvAPI_DRS_SetSetting(NvDRSSessionHandle hSession, NvDRSProfileHan
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::hnd(hProfile), log::fmt::ptr(pSetting));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hSession}, log::fmt::Handle{hProfile}, log::fmt::Pointer{pSetting});
 
     return NotSupported(n);
 }
@@ -56,7 +56,7 @@ NVAPI_FUNCTION NvAPI_DRS_FindProfileByName(NvDRSSessionHandle hSession, NvAPI_Un
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::ptr(profileName), log::fmt::ptr(phProfile));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hSession}, log::fmt::Pointer{profileName}, log::fmt::Pointer{phProfile});
 
     if (!phProfile)
         return InvalidArgument(n);
@@ -70,7 +70,7 @@ NVAPI_FUNCTION NvAPI_DRS_FindApplicationByName(NvDRSSessionHandle hSession, NvAP
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::ptr(appName), log::fmt::ptr(phProfile), log::fmt::ptr(pApplication));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{hSession}, log::fmt::Pointer{appName}, log::fmt::Pointer{phProfile}, log::fmt::Pointer{pApplication});
 
     if (!phProfile || !pApplication)
         return InvalidArgument(n);
@@ -107,7 +107,7 @@ NVAPI_FUNCTION NvAPI_DRS_GetBaseProfile(NvDRSSessionHandle hSession, NvDRSProfil
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::ptr(phProfile));
+        log::trace(n, "{}, {}", log::fmt::Handle{hSession}, log::fmt::Pointer{phProfile});
 
     if (!phProfile)
         return InvalidArgument(n);
@@ -121,7 +121,7 @@ NVAPI_FUNCTION NvAPI_DRS_GetCurrentGlobalProfile(NvDRSSessionHandle hSession, Nv
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::ptr(phProfile));
+        log::trace(n, "{}, {}", log::fmt::Handle{hSession}, log::fmt::Pointer{phProfile});
 
     if (!phProfile)
         return InvalidArgument(n);
@@ -135,7 +135,7 @@ NVAPI_FUNCTION NvAPI_DRS_CreateProfile(NvDRSSessionHandle hSession, NVDRS_PROFIL
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::ptr(pProfileInfo), log::fmt::ptr(phProfile));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hSession}, log::fmt::Pointer{pProfileInfo}, log::fmt::Pointer{phProfile});
 
     return NotSupported(n);
 }
@@ -144,7 +144,7 @@ NVAPI_FUNCTION NvAPI_DRS_DeleteProfile(NvDRSSessionHandle hSession, NvDRSProfile
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession));
+        log::trace(n, "{}", log::fmt::Handle{hSession});
 
     return NotSupported(n);
 }
@@ -181,16 +181,16 @@ NVAPI_FUNCTION NvAPI_DRS_GetSetting(NvDRSSessionHandle hSession, NvDRSProfileHan
     static const auto nvapiDrsDwords = dxvk::drs::enrichwithenv(dxvk::drs::parsedrsdwordsettings(nvapiDrsSettingsString), nvapiDrsSettingsEnvPrefix);
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::hnd(hProfile), settingId, log::fmt::ptr(pSetting));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{hSession}, log::fmt::Handle{hProfile}, settingId, log::fmt::Pointer{pSetting});
 
     static std::once_flag once;
     std::call_once(once, []() {
-        if (nvapiDrsDwords.empty())
+        if (!log::enabled() || nvapiDrsDwords.empty())
             return;
 
-        log::info(str::format("Applying the following DRS settings when requested by the application (", nvapiDrsDwords.size(), " total):"));
+        log::info("Applying the following DRS settings when requested by the application ({} total):", nvapiDrsDwords.size());
         for (auto& [key, value] : nvapiDrsDwords)
-            log::info(str::format("    0x", std::hex, key, "/", GetSettingName(key), " = 0x", std::hex, value));
+            log::info("    0x{:x}/{} = 0x{:x}", key, GetSettingName(key), value);
     });
 
     if (!pSetting)
@@ -198,8 +198,6 @@ NVAPI_FUNCTION NvAPI_DRS_GetSetting(NvDRSSessionHandle hSession, NvDRSProfileHan
 
     if (pSetting->version != NVDRS_SETTING_VER1)
         return IncompatibleStructVersion(n, pSetting->version);
-
-    auto id = str::format("0x", std::hex, settingId);
 
     if (auto it = nvapiDrsDwords.find(settingId); it != nvapiDrsDwords.end()) {
         auto value = it->second;
@@ -219,18 +217,24 @@ NVAPI_FUNCTION NvAPI_DRS_GetSetting(NvDRSSessionHandle hSession, NvDRSProfileHan
             pSetting->u32PredefinedValue = 0;
         }
 
+        if (!log::enabled())
+            return Ok();
+
         auto name = itD ? str::fromws(itD->settingNameString) : "Unknown";
-        return Ok(str::format(n, " (", id, "/", name, " = 0x", std::hex, value, ")"));
+        return Ok(n, "0x{:x}/{} = 0x{:x}", settingId, name, value);
     }
 
-    return SettingNotFound(str::format(n, " (", id, "/", GetSettingName(settingId), ")"));
+    if (!log::enabled())
+        return NVAPI_SETTING_NOT_FOUND;
+
+    return SettingNotFound(n, "0x{:x}/{}", settingId, GetSettingName(settingId));
 }
 
 NVAPI_FUNCTION NvAPI_DRS_GetProfileInfo(NvDRSSessionHandle hSession, NvDRSProfileHandle hProfile, NVDRS_PROFILE* pProfileInfo) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::hnd(hProfile), log::fmt::ptr(pProfileInfo));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hSession}, log::fmt::Handle{hProfile}, log::fmt::Pointer{pProfileInfo});
 
     if (!pProfileInfo)
         return InvalidArgument(n);
@@ -251,7 +255,7 @@ NVAPI_FUNCTION NvAPI_DRS_CreateApplication(NvDRSSessionHandle hSession, NvDRSPro
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession), log::fmt::hnd(hProfile), log::fmt::ptr(pApplication));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hSession}, log::fmt::Handle{hProfile}, log::fmt::Pointer{pApplication});
 
     return NotSupported(n);
 }
@@ -260,7 +264,7 @@ NVAPI_FUNCTION NvAPI_DRS_DestroySession(NvDRSSessionHandle hSession) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hSession));
+        log::trace(n, "{}", log::fmt::Handle{hSession});
 
     return Ok(n);
 }
