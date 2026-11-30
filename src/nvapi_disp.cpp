@@ -8,7 +8,7 @@ using namespace dxvk;
 inline static DXGI_COLOR_SPACE_TYPE HDRModeToColorSpace(NV_HDR_MODE mode) {
     switch (mode) {
         default:
-            log::info(str::format("Unhandled HDR type: ", mode, " Falling back to sRGB."));
+            log::info("Unhandled HDR type: {} Falling back to sRGB.", static_cast<int>(mode));
             [[fallthrough]];
         case NV_HDR_MODE_SDR:
         case NV_HDR_MODE_OFF:
@@ -24,7 +24,7 @@ inline static DXGI_COLOR_SPACE_TYPE HDRModeToColorSpace(NV_HDR_MODE mode) {
 inline static NV_HDR_MODE ColorSpaceToHDRMode(DXGI_COLOR_SPACE_TYPE colorspace) {
     switch (colorspace) {
         default:
-            log::info(str::format("Unhandled colorspace type: ", colorspace, " Falling back to OFF."));
+            log::info("Unhandled colorspace type: {} Falling back to OFF.", static_cast<int>(colorspace));
             [[fallthrough]];
         case DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709:
             return NV_HDR_MODE_OFF;
@@ -72,7 +72,7 @@ NVAPI_FUNCTION NvAPI_Disp_GetHdrCapabilities(NvU32 displayId, NV_HDR_CAPABILITIE
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, displayId, log::fmt::ptr(pHdrCapabilities));
+        log::trace(n, "{}, {}", displayId, log::fmt::Pointer{pHdrCapabilities});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -115,14 +115,14 @@ NVAPI_FUNCTION NvAPI_Disp_GetHdrCapabilities(NvU32 displayId, NV_HDR_CAPABILITIE
             return IncompatibleStructVersion(n, pHdrCapabilities->version);
     }
 
-    return Ok(str::format(n, " (0x", std::hex, displayId, ")"));
+    return Ok(n, "0x{:x}", displayId);
 }
 
 NVAPI_FUNCTION NvAPI_Disp_HdrColorControl(NvU32 displayId, NV_HDR_COLOR_DATA* pHdrColorData) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, displayId, log::fmt::ptr(pHdrColorData));
+        log::trace(n, "{}, {}", displayId, log::fmt::Pointer{pHdrColorData});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -136,7 +136,7 @@ NVAPI_FUNCTION NvAPI_Disp_HdrColorControl(NvU32 displayId, NV_HDR_COLOR_DATA* pH
 
     auto interop = nvapiAdapterRegistry->GetInteropFactory();
     if (interop == nullptr)
-        return NoImplementation(str::format(n, " (0x", std::hex, displayId, ")"));
+        return NoImplementation(n, "0x{:x}", displayId);
 
     auto& data = output->GetColorData();
     // V2 is based on V1.
@@ -212,14 +212,14 @@ NVAPI_FUNCTION NvAPI_Disp_HdrColorControl(NvU32 displayId, NV_HDR_COLOR_DATA* pH
         }
     }
 
-    return Ok(str::format(n, " (0x", std::hex, displayId, "/", (pHdrColorData->cmd == NV_HDR_CMD_GET ? "Get" : "Set"), ")"));
+    return Ok(n, "0x{:x}/{}", displayId, (pHdrColorData->cmd == NV_HDR_CMD_GET ? "Get" : "Set"));
 }
 
 NVAPI_FUNCTION NvAPI_DISP_GetDisplayIdByDisplayName(const char* displayName, NvU32* displayId) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(displayName), log::fmt::ptr(displayId));
+        log::trace(n, "{}, {}", log::fmt::Pointer{displayName}, log::fmt::Pointer{displayId});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -229,18 +229,18 @@ NVAPI_FUNCTION NvAPI_DISP_GetDisplayIdByDisplayName(const char* displayName, NvU
 
     auto output = nvapiAdapterRegistry->FindOutput(std::string(displayName));
     if (!output)
-        return InvalidArgument(str::format(n, " (", displayName, ")"));
+        return InvalidArgument(n, "{}", displayName);
 
     *displayId = output->GetId();
 
-    return Ok(str::format(n, " (", displayName, ")"));
+    return Ok(n, "{}", displayName);
 }
 
 NVAPI_FUNCTION NvAPI_DISP_GetGDIPrimaryDisplayId(NvU32* displayId) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(displayId));
+        log::trace(n, "{}", log::fmt::Pointer{displayId});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -261,7 +261,7 @@ NVAPI_FUNCTION NvAPI_DISP_GetDisplayConfig(NvU32* pathInfoCount, NV_DISPLAYCONFI
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pathInfoCount), log::fmt::ptr(pathInfo));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pathInfoCount}, log::fmt::Pointer{pathInfo});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -365,7 +365,7 @@ NVAPI_FUNCTION NvAPI_DISP_SetDisplayConfig(NvU32 pathInfoCount, NV_DISPLAYCONFIG
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, pathInfoCount, log::fmt::ptr(pathInfo), log::fmt::flags(flags));
+        log::trace(n, "{}, {}, {}", pathInfoCount, log::fmt::Pointer{pathInfo}, log::fmt::Flags{flags});
 
     return NoImplementation(n);
 }
