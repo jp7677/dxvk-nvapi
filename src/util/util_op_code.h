@@ -100,13 +100,6 @@ namespace dxvk {
         return it != codes.end() ? it->second : std::string_view{};
     }
 
-    inline std::string fromCode(uint32_t code) {
-        if (auto name = opcodeName(code); !name.empty())
-            return std::string(name);
-
-        return std::format("UNKNOWN_EXTN_OP/{}", code);
-    }
-
     namespace log::fmt {
         struct ShaderOpcode {
             uint32_t value;

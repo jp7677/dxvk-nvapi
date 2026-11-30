@@ -20,27 +20,6 @@ namespace dxvk::str {
 
     void tonvss(NvAPI_ShortString nvss, std::string_view str);
 
-    inline void append(std::stringstream&) {}
-
-    template <typename... Tx>
-    void append(std::stringstream& str, const WCHAR* arg, const Tx&... args) {
-        str << fromws(arg);
-        append(str, args...);
-    }
-
-    template <typename T, typename... Tx>
-    void append(std::stringstream& str, const T& arg, const Tx&... args) {
-        str << arg;
-        append(str, args...);
-    }
-
-    template <typename... Args>
-    std::string format(const Args&... args) {
-        std::stringstream stream;
-        append(stream, args...);
-        return stream.str();
-    }
-
     std::string fromnullable(const char* str);
 
     template <typename T>

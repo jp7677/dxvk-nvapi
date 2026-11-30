@@ -73,7 +73,7 @@ TEST_CASE("Log", "[.util]") {
         params.version = NV_LATENCY_MARKER_PARAMS_VER1;
         params.frameID = 65;
         params.markerType = PC_LATENCY_PING;
-        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65624,frameID=65,markerType=PC_LATENCY_PING,rsvd}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65624,frameID=65,markerType=8/PC_LATENCY_PING,rsvd}");
     }
 
     {
@@ -82,7 +82,7 @@ TEST_CASE("Log", "[.util]") {
         params.frameID = 65;
         params.markerType = PC_LATENCY_PING;
         params.presentFrameID = 63;
-        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65624,frameID=65,markerType=PC_LATENCY_PING,presentFrameID=63,rsvd}");
+        REQUIRE(std::format("{}", dxvk::log::fmt::Params{&params}) == "{version=65624,frameID=65,markerType=8/PC_LATENCY_PING,presentFrameID=63,rsvd}");
     }
 
     {

@@ -1,17 +1,12 @@
 #pragma once
 
 #include "../nvapi_private.h"
-#include "util_latency_marker_code.h"
 #include "util_latency_marker.h"
 
 namespace dxvk::log::fmt {
     struct Pointer {
         const void* value;
     };
-
-    inline Pointer ptr(const void* value) {
-        return {value};
-    }
 
     struct Handle {
         const void* value;
@@ -65,7 +60,7 @@ struct std::formatter<dxvk::log::fmt::Float> {
 
     auto format(dxvk::log::fmt::Float p, std::format_context& ctx) const {
         if (p.value == 0 || p.value == 1)
-            return std::format_to(ctx.out(), "{:.1f}", p.value == 0 ? 0.0f : 1.0f);
+            return std::format_to(ctx.out(), "{}", p.value == 0 ? "0.0" : "1.0");
 
         return std::format_to(ctx.out(), "{:.6g}", p.value);
     }
@@ -94,11 +89,11 @@ struct std::formatter<dxvk::log::fmt::Descriptor> {
 
 namespace dxvk::log::fmt {
     inline auto formatParams(std::format_context& ctx, const NV_LATENCY_MARKER_PARAMS& p) {
-        return std::format_to(ctx.out(), "{{version={},frameID={},markerType={},rsvd}}", p.version, p.frameID, fromLatencyMarkerType(p.markerType));
+        return std::format_to(ctx.out(), "{{version={},frameID={},markerType={},rsvd}}", p.version, p.frameID, p.markerType);
     }
 
     inline auto formatParams(std::format_context& ctx, const NV_ASYNC_FRAME_MARKER_PARAMS& p) {
-        return std::format_to(ctx.out(), "{{version={},frameID={},markerType={},presentFrameID={},rsvd}}", p.version, p.frameID, fromLatencyMarkerType(p.markerType), p.presentFrameID);
+        return std::format_to(ctx.out(), "{{version={},frameID={},markerType={},presentFrameID={},rsvd}}", p.version, p.frameID, p.markerType, p.presentFrameID);
     }
 
     inline auto formatParams(std::format_context& ctx, const NVAPI_D3D12_CREATE_CUBIN_SHADER_PARAMS& p) {

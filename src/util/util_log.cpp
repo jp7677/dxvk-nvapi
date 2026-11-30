@@ -1,6 +1,5 @@
 #include "util_log.h"
 #include "util_env.h"
-#include "util_string.h"
 
 using PFN_wineDbgOutput = int(__cdecl*)(const char*);
 
