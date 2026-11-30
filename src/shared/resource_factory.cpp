@@ -10,7 +10,7 @@ namespace dxvk {
     std::unique_ptr<Vk> ResourceFactory::CreateVulkan(const char* moduleName) {
         auto module = GetModuleHandleA(moduleName);
         if (!module) {
-            log::info(str::format("Module ", moduleName, " not loaded into current process"));
+            log::info("Module {} not loaded into current process", moduleName);
             return nullptr;
         }
 
