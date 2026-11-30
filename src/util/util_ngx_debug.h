@@ -27,14 +27,14 @@ namespace dxvk {
         auto setNgxIndicatorMap = str::parsekeydwords(setNgxIndicator, keys);
 
         if (setNgxIndicatorMap.empty()) {
-            log::info(str::format(setNgxIndicatorEnvName, " is set to an invalid value, please use the format 'key=value,key=value'"));
+            log::info("{} is set to an invalid value, please use the format 'key=value,key=value'", setNgxIndicatorEnvName);
             return;
         }
 
         HKEY key{};
         auto status = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\NVIDIA Corporation\\Global\\NGXCore", REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, &key);
         if (status != NO_ERROR || !key) {
-            log::info(str::format(R"(Failed to open SOFTWARE\NVIDIA Corporation\Global\NGXCore registry key: )", status));
+            log::info("Failed to open SOFTWARE\\NVIDIA Corporation\\Global\\NGXCore registry key: {}", status);
             return;
         }
 
@@ -44,11 +44,11 @@ namespace dxvk {
                     return;
 
                 auto value = setNgxIndicatorMap.at(pair.first);
-                log::info(str::format("Set ", pair.second, " in registry to 0x", std::hex, value));
+                log::info("Set {} in registry to 0x{:x}", pair.second, value);
 
                 auto name = std::wstring(pair.second.begin(), pair.second.end());
                 if (RegSetValueExW(key, name.c_str(), 0, REG_DWORD, reinterpret_cast<const BYTE*>(&value), sizeof(DWORD)) != NO_ERROR)
-                    log::info(str::format("Failed to set ", pair.second, " registry key"));
+                    log::info("Failed to set {} registry key", pair.second);
             });
 
         RegCloseKey(key);
