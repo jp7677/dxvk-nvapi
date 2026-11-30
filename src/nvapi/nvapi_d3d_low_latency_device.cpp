@@ -97,7 +97,7 @@ namespace dxvk {
                 return markerType - 1;
         }
 
-        log::info(str::format("Unknown NV_LATENCY_MARKER_TYPE: ", markerType));
+        log::info("Unknown NV_LATENCY_MARKER_TYPE: {}", static_cast<int>(markerType));
         return {};
     }
 
