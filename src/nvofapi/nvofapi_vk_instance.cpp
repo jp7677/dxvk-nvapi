@@ -100,17 +100,16 @@ namespace dxvk {
     bool NvOFInstanceVk::Execute(const NV_OF_EXECUTE_INPUT_PARAMS_VK* inParams, NV_OF_EXECUTE_OUTPUT_PARAMS_VK* outParams) {
         VkResult status = VK_SUCCESS;
 
-        log::info(
-            str::format("OFExecuteVK params:",
-                " inputFrame: ", inParams->inputFrame,
-                " referenceFrame: ", inParams->referenceFrame,
-                " externalHints: ", inParams->externalHints,
-                " disableTemporalHints: ", inParams->disableTemporalHints,
-                " hPrivData: ", inParams->hPrivData,
-                " numRois: ", inParams->numRois,
-                " roiData: ", inParams->roiData,
-                " numWaitSync: ", inParams->numWaitSyncs,
-                " pWaitSyncs: ", inParams->pWaitSyncs));
+        log::info("OFExecuteVK params: inputFrame: {} referenceFrame: {} externalHints: {} disableTemporalHints: {} hPrivData: {} numRois: {} roiData: {} numWaitSync: {} pWaitSyncs: {}",
+            static_cast<const void*>(inParams->inputFrame),
+            static_cast<const void*>(inParams->referenceFrame),
+            static_cast<const void*>(inParams->externalHints),
+            static_cast<int>(inParams->disableTemporalHints),
+            static_cast<const void*>(inParams->hPrivData),
+            inParams->numRois,
+            static_cast<const void*>(inParams->roiData),
+            inParams->numWaitSyncs,
+            static_cast<const void*>(inParams->pWaitSyncs));
 
         auto waitSyncs = std::vector<VkSemaphoreSubmitInfo>(inParams->numWaitSyncs);
         for (uint32_t i = 0; i < inParams->numWaitSyncs; i++) {
