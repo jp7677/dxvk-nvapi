@@ -13,7 +13,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_InitLowLatencyDevice(HANDLE vkDevice, HANDLE* signal
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(vkDevice), log::fmt::ptr(signalSemaphoreHandle));
+        log::trace(n, "{}, {}", log::fmt::Pointer{vkDevice}, log::fmt::Pointer{signalSemaphoreHandle});
 
     if (!resourceFactory)
         return ApiNotInitialized(n);
@@ -52,7 +52,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_DestroyLowLatencyDevice(HANDLE vkDevice) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(vkDevice));
+        log::trace(n, "{}", log::fmt::Pointer{vkDevice});
 
     auto device = static_cast<VkDevice>(vkDevice);
 
@@ -68,7 +68,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_GetSleepStatus(HANDLE vkDevice, NV_VULKAN_GET_SLEEP_
     thread_local bool alreadyLoggedHandleInvalidated = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(vkDevice), log::fmt::nv_vk_get_sleep_status_params(pGetSleepStatusParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{vkDevice}, log::fmt::Params{pGetSleepStatusParams});
 
     auto device = static_cast<VkDevice>(vkDevice);
 
@@ -98,7 +98,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_SetSleepMode(HANDLE vkDevice, NV_VULKAN_SET_SLEEP_MO
     thread_local bool alreadyLoggedHandleInvalidated = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(vkDevice), log::fmt::nv_vk_set_sleep_status_params(pSetSleepModeParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{vkDevice}, log::fmt::Params{pSetSleepModeParams});
 
     auto device = static_cast<VkDevice>(vkDevice);
 
@@ -126,7 +126,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_Sleep(HANDLE vkDevice, NvU64 signalValue) {
     thread_local bool alreadyLoggedHandleInvalidated = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(vkDevice), signalValue);
+        log::trace(n, "{}, {}", log::fmt::Pointer{vkDevice}, signalValue);
 
     auto device = static_cast<VkDevice>(vkDevice);
 
@@ -149,7 +149,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_GetLatency(HANDLE vkDevice, NV_VULKAN_LATENCY_RESULT
     thread_local bool alreadyLoggedHandleInvalidated = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(vkDevice), log::fmt::nv_vk_latency_result_params(pGetLatencyParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{vkDevice}, log::fmt::Params{pGetLatencyParams});
 
     auto device = static_cast<VkDevice>(vkDevice);
 
@@ -181,7 +181,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_SetLatencyMarker(HANDLE vkDevice, NV_VULKAN_LATENCY_
     thread_local bool alreadyLoggedHandleInvalidated = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(vkDevice), log::fmt::nv_vk_latency_marker_params(pSetLatencyMarkerParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{vkDevice}, log::fmt::Params{pSetLatencyMarkerParams});
 
     auto device = static_cast<VkDevice>(vkDevice);
 
@@ -205,7 +205,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_SetLatencyMarker(HANDLE vkDevice, NV_VULKAN_LATENCY_
         thread_local std::unordered_set<NV_VULKAN_LATENCY_MARKER_TYPE> unsupportedMarkerTypes{};
 
         if (auto [it, inserted] = unsupportedMarkerTypes.insert(markerType); inserted)
-            log::info(str::format("unsupported NV_VULKAN_LATENCY_MARKER_TYPE (", markerType, "), ignoring"));
+            log::info("unsupported NV_VULKAN_LATENCY_MARKER_TYPE ({}), ignoring", static_cast<int>(markerType));
     }
 
     return Ok(n, alreadyLoggedOk);
@@ -215,7 +215,7 @@ NVAPI_FUNCTION NvAPI_Vulkan_NotifyOutOfBandVkQueue(HANDLE vkDevice, HANDLE queue
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(vkDevice), log::fmt::ptr(queueHandle), queueType);
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{vkDevice}, log::fmt::Pointer{queueHandle}, static_cast<int>(queueType));
 
     auto device = static_cast<VkDevice>(vkDevice);
     auto queue = static_cast<VkQueue>(queueHandle);
