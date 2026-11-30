@@ -9,7 +9,7 @@ NVAPI_FUNCTION NvAPI_SYS_GetPhysicalGpuFromDisplayId(NvU32 displayId, NvPhysical
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, displayId, log::fmt::ptr(hPhysicalGpu));
+        log::trace(n, "{}, {}", displayId, log::fmt::Pointer{hPhysicalGpu});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -30,7 +30,7 @@ NVAPI_FUNCTION NvAPI_SYS_GetDriverAndBranchVersion(NvU32* pDriverVersion, NvAPI_
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDriverVersion), log::fmt::ptr(szBuildBranchString));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDriverVersion}, log::fmt::Pointer{szBuildBranchString});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -39,7 +39,7 @@ NVAPI_FUNCTION NvAPI_SYS_GetDriverAndBranchVersion(NvU32* pDriverVersion, NvAPI_
         return InvalidArgument(n);
 
     *pDriverVersion = nvapiAdapterRegistry->GetFirstAdapter()->GetDriverVersion();
-    str::tonvss(szBuildBranchString, str::format("r", NVAPI_SDK_VERSION, "_", DXVK_NVAPI_VERSION));
+    str::tonvss(szBuildBranchString, std::format("r{}_{}", NVAPI_SDK_VERSION, DXVK_NVAPI_VERSION));
 
     return Ok(n);
 }
@@ -48,7 +48,7 @@ NVAPI_FUNCTION NvAPI_SYS_GetDisplayDriverInfo(NV_DISPLAY_DRIVER_INFO* pDriverInf
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDriverInfo));
+        log::trace(n, "{}", log::fmt::Pointer{pDriverInfo});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -61,11 +61,11 @@ NVAPI_FUNCTION NvAPI_SYS_GetDisplayDriverInfo(NV_DISPLAY_DRIVER_INFO* pDriverInf
 
     switch (pDriverInfo->version) {
         case NV_DISPLAY_DRIVER_INFO_VER2:
-            str::tonvss(pDriverInfo->szBuildBaseBranch, str::format("r", NVAPI_SDK_VERSION));
+            str::tonvss(pDriverInfo->szBuildBaseBranch, std::format("r{}", NVAPI_SDK_VERSION));
             [[fallthrough]];
         case NV_DISPLAY_DRIVER_INFO_VER1:
             pDriverInfo->driverVersion = nvapiAdapterRegistry->GetFirstAdapter()->GetDriverVersion();
-            str::tonvss(pDriverInfo->szBuildBranch, str::format("r", NVAPI_SDK_VERSION, "_", DXVK_NVAPI_VERSION));
+            str::tonvss(pDriverInfo->szBuildBranch, std::format("r{}_{}", NVAPI_SDK_VERSION, DXVK_NVAPI_VERSION));
             pDriverInfo->bIsDCHDriver = 1;              // Assume DCH driver for Windows
             pDriverInfo->bIsNVIDIAStudioPackage = 0;    // Let's not support "Studio Package"
             pDriverInfo->bIsNVIDIAGameReadyPackage = 1; // GameReady Package should be "safe" even if other packages is used
@@ -83,7 +83,7 @@ NVAPI_FUNCTION NvAPI_SYS_GetPhysicalGPUs(NV_PHYSICAL_GPUS* pPhysicalGPUs) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pPhysicalGPUs));
+        log::trace(n, "{}", log::fmt::Pointer{pPhysicalGPUs});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -108,7 +108,7 @@ NVAPI_FUNCTION NvAPI_SYS_GetLogicalGPUs(NV_LOGICAL_GPUS* pLogicalGPUs) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pLogicalGPUs));
+        log::trace(n, "{}", log::fmt::Pointer{pLogicalGPUs});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
