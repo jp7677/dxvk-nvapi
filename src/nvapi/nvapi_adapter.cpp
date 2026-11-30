@@ -89,7 +89,7 @@ namespace dxvk {
 
         auto allowOtherDrivers = env::getEnvVariable(allowOtherDriversEnvName);
         if (allowOtherDrivers == "1")
-            log::info(str::format(allowOtherDriversEnvName, " is set, reporting also GPUs with non-NVIDIA proprietary driver"));
+            log::info("{} is set, reporting also GPUs with non-NVIDIA proprietary driver", allowOtherDriversEnvName);
 
         if (!HasNvProprietaryDriver() && !HasNvkDriver() && allowOtherDrivers != "1")
             return false;
@@ -107,10 +107,7 @@ namespace dxvk {
             // so just report a number that should be "useful" until the end of time
             m_vkDriverVersion = nvMakeVersion(999, 99, 0);
 
-        log::info(str::format("NvAPI Device: ", m_vkProperties.deviceName, " (",
-            nvVersionMajor(m_vkDriverVersion), ".",
-            nvVersionMinor(m_vkDriverVersion), ".",
-            nvVersionPatch(m_vkDriverVersion), ")"));
+        log::info("NvAPI Device: {} ({}.{}.{})", m_vkProperties.deviceName, nvVersionMajor(m_vkDriverVersion), nvVersionMinor(m_vkDriverVersion), nvVersionPatch(m_vkDriverVersion));
 
         // Query all outputs from DXVK
         // Mosaic setup is not supported, thus one display output refers to one GPU
@@ -140,7 +137,7 @@ namespace dxvk {
                     m_memoryInfo.ReservedVideoMemory = memory.reserved;
                 }
             } else
-                log::info(str::format("NVML failed to find device with PCI BusId [", pciId, "]: ", m_nvml.ErrorString(result)));
+                log::info("NVML failed to find device with PCI BusId [{}]: {}", pciId, m_nvml.ErrorString(result));
         }
 
         auto driverVersion = env::getEnvVariable(driverVersionEnvName);
@@ -148,12 +145,10 @@ namespace dxvk {
             char* end{};
             auto driverVersionOverride = std::strtol(driverVersion.c_str(), &end, 10);
             if (std::string(end).empty() && driverVersionOverride >= 100 && driverVersionOverride <= 99999) {
-                std::stringstream stream;
-                stream << (driverVersionOverride / 100) << "." << std::setfill('0') << std::setw(2) << (driverVersionOverride % 100);
-                log::info(str::format(driverVersionEnvName, " is set to '", driverVersion, "', reporting driver version ", stream.str()));
+                log::info("{} is set to '{}', reporting driver version {}.{:02}", driverVersionEnvName, driverVersion, driverVersionOverride / 100, driverVersionOverride % 100);
                 m_driverVersionOverride = driverVersionOverride;
             } else
-                log::info(str::format(driverVersionEnvName, " is set to '", driverVersion, "', but this value is invalid, please set a number between 100 and 99999"));
+                log::info("{} is set to '{}', but this value is invalid, please set a number between 100 and 99999", driverVersionEnvName, driverVersion);
         }
 
         return true;
@@ -251,7 +246,7 @@ namespace dxvk {
     NV_GPU_ARCHITECTURE_ID NvapiAdapter::GetArchitectureId() const {
         if (!this->HasNvProprietaryDriver() && !this->HasNvkDriver()) {
             // DXVK_NVAPI_ALLOW_OTHER_DRIVERS must be set, otherwise this would be unreachable
-            log::info(str::format(allowOtherDriversEnvName, " is set, using Pascal architecture for non-NVIDIA GPUs by default"));
+            log::info("{} is set, using Pascal architecture for non-NVIDIA GPUs by default", allowOtherDriversEnvName);
             return NV_GPU_ARCHITECTURE_GP100;
         }
 
