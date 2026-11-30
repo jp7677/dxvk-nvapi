@@ -7,7 +7,7 @@ NVAPI_FUNCTION NvAPI_NGX_GetNGXOverrideState(NV_NGX_DLSS_OVERRIDE_GET_STATE_PARA
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ngx_dlss_override_get_state_params(pGetOverrideStateParams));
+        log::trace(n, "{}", log::fmt::Params{pGetOverrideStateParams});
 
     if (pGetOverrideStateParams->version != NV_NGX_DLSS_OVERRIDE_GET_STATE_PARAMS_VER1)
         return IncompatibleStructVersion(n, pGetOverrideStateParams->version);
@@ -23,7 +23,7 @@ NVAPI_FUNCTION NvAPI_NGX_SetNGXOverrideState(NV_NGX_DLSS_OVERRIDE_SET_STATE_PARA
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ngx_dlss_override_set_state_params(pSetOverrideStateParams));
+        log::trace(n, "{}", log::fmt::Params{pSetOverrideStateParams});
 
     if (pSetOverrideStateParams->version != NV_NGX_DLSS_OVERRIDE_SET_STATE_PARAMS_VER1)
         return IncompatibleStructVersion(n, pSetOverrideStateParams->version);
@@ -35,7 +35,7 @@ NVAPI_FUNCTION NvAPI_NGX_GetDriverFeatureSupport(NV_NGX_GET_DRIVER_FEATURE_SUPPO
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pParams));
+        log::trace(n, "{}", log::fmt::Pointer{pParams});
 
     if (!pParams)
         return InvalidPointer(n);
