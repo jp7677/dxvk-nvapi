@@ -12,6 +12,9 @@ static const auto disabled = str::split<std::set<std::string_view, str::CaseInse
 static std::once_flag logDisabledOnceFlag;
 
 static void logDisabled() {
+    if (!log::enabled())
+        return;
+
     std::set<std::string_view, str::CaseInsensitiveCompare<std::string_view>> known;
     std::vector<std::string_view> recognized, unrecognized;
 
@@ -32,10 +35,10 @@ static void logDisabled() {
     }
 
     if (!recognized.empty())
-        log::info(str::format("NvAPI_QueryInterface: Disabling entrypoints from ", disabledEnvName, ": ", str::implode(", ", recognized)));
+        log::info("NvAPI_QueryInterface: Disabling entrypoints from {}: {}", disabledEnvName, str::implode(", ", recognized));
 
     if (!unrecognized.empty())
-        log::info(str::format("NvAPI_QueryInterface: Ignoring unrecognized entrypoints from ", disabledEnvName, ": ", str::implode(", ", unrecognized)));
+        log::info("NvAPI_QueryInterface: Ignoring unrecognized entrypoints from {}: {}", disabledEnvName, str::implode(", ", unrecognized));
 }
 
 NVAPI_QUERY_INTERFACE nvapi_QueryInterface(NvU32 id) {
@@ -46,7 +49,7 @@ NVAPI_QUERY_INTERFACE nvapi_QueryInterface(NvU32 id) {
     std::scoped_lock lock(registryMutex);
 
     if (log::tracing())
-        log::trace(n, log::fmt::hex(id));
+        log::trace(n, "{:#x}", id);
 
     auto entry = registry.find(id);
     if (entry != registry.end())
@@ -60,14 +63,14 @@ NVAPI_QUERY_INTERFACE nvapi_QueryInterface(NvU32 id) {
         [id](const auto& item) { return item.id == id; });
 
     if (it == std::end(nvapi_interface_table)) {
-        log::info(str::format(n, " (0x", std::hex, id, "): Unknown function ID"));
+        log::info("{} (0x{:x}): Unknown function ID", n, id);
         return registry.insert({id, nullptr}).first->second;
     }
 
     auto name = std::string_view(it->func);
 
     if (disabled.find(name) != disabled.end()) {
-        log::info(str::format(n, " (", name, "): Disabled"));
+        log::info("{} ({}): Disabled", n, name);
         return registry.insert({id, nullptr}).first->second;
     }
 
@@ -231,6 +234,6 @@ NVAPI_QUERY_INTERFACE nvapi_QueryInterface(NvU32 id) {
 
 #undef INSERT_AND_RETURN_WHEN_EQUALS
 
-    log::info(str::format(n, " (", name, "): Not implemented method"));
+    log::info("{} ({}): Not implemented method", n, name);
     return registry.insert({id, nullptr}).first->second;
 }
