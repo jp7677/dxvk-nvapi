@@ -8,7 +8,7 @@ NVOFAPI_FUNCTION NvOFAPICreateInstanceD3D11(uint32_t apiVer, NV_OF_D3D11_API_FUN
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, apiVer, log::fmt::ptr(functionList));
+        log::trace(n, "{}, {}", apiVer, log::fmt::Pointer{functionList});
 
     return OFNotAvailable(n);
 }
