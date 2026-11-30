@@ -59,20 +59,20 @@ namespace dxvk {
         static constexpr auto n = FUNC;
 
         if (log::tracing())
-            log::trace(n,
+            log::trace(n, "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}",
                 initParams->width,
                 initParams->height,
-                initParams->outGridSize,
-                initParams->hintGridSize,
-                initParams->mode,
-                initParams->perfLevel,
-                initParams->enableExternalHints,
-                initParams->enableOutputCost,
-                log::fmt::hnd(initParams->hPrivData),
-                initParams->enableRoi,
-                initParams->predDirection,
-                initParams->enableGlobalFlow,
-                initParams->inputBufferFormat);
+                static_cast<int>(initParams->outGridSize),
+                static_cast<int>(initParams->hintGridSize),
+                static_cast<int>(initParams->mode),
+                static_cast<int>(initParams->perfLevel),
+                static_cast<int>(initParams->enableExternalHints),
+                static_cast<int>(initParams->enableOutputCost),
+                log::fmt::Handle{initParams->hPrivData},
+                static_cast<int>(initParams->enableRoi),
+                static_cast<int>(initParams->predDirection),
+                static_cast<int>(initParams->enableGlobalFlow),
+                static_cast<int>(initParams->inputBufferFormat));
 
         VkOpticalFlowSessionCreateInfoNV createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_OPTICAL_FLOW_SESSION_CREATE_INFO_NV;

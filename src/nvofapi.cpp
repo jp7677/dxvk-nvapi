@@ -33,7 +33,7 @@ NVOFAPI_FUNCTION OFSessionInit(NvOFHandle hOf, const NV_OF_INIT_PARAMS* initPara
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), log::fmt::ptr(initParams));
+        log::trace(n, "{}, {}", log::fmt::Handle{hOf}, log::fmt::Pointer{initParams});
 
     auto nvOF = reinterpret_cast<NvOFInstance*>(hOf);
 
@@ -51,7 +51,7 @@ NVOFAPI_FUNCTION OFSessionDestroy(NvOFHandle hOf) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf));
+        log::trace(n, "{}", log::fmt::Handle{hOf});
 
     auto nvOF = reinterpret_cast<NvOFInstance*>(hOf);
     if (!nvOF) {
@@ -66,7 +66,7 @@ NVOFAPI_FUNCTION OFSessionGetLastError(NvOFHandle hOf, char lastError[], uint32_
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), log::fmt::ptr(lastError), log::fmt::ptr(size));
+        log::trace(n, "{}, {}, {}", log::fmt::Handle{hOf}, log::fmt::Pointer{lastError}, log::fmt::Pointer{size});
 
     return ErrorGeneric(n);
 }
@@ -75,7 +75,7 @@ NVOFAPI_FUNCTION OFSessionGetCaps(NvOFHandle hOf, NV_OF_CAPS capsParam, uint32_t
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::hnd(hOf), capsParam, log::fmt::ptr(capsVal), log::fmt::ptr(size));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Handle{hOf}, static_cast<int>(capsParam), log::fmt::Pointer{capsVal}, log::fmt::Pointer{size});
 
     auto nvOF = reinterpret_cast<NvOFInstance*>(hOf);
 
@@ -86,7 +86,7 @@ NVOFAPI_FUNCTION NvOFGetMaxSupportedApiVersion(uint32_t* version) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(version));
+        log::trace(n, "{}", log::fmt::Pointer{version});
 
     if (!version)
         return InvalidPtr(n);
