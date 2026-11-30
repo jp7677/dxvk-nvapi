@@ -98,7 +98,7 @@ namespace dxvk {
         auto [semaphore, vr] = CreateVkSemaphore(device, vkCreateSemaphore);
 
         if (vr != VK_SUCCESS) {
-            log::info(str::format("Initializing Vulkan Low-Latency with VkNvLowLatencyLegacy implementation failed: create semaphore failed (", vr, ")?!"));
+            log::info("Initializing Vulkan Low-Latency with VkNvLowLatencyLegacy implementation failed: create semaphore failed ({})?!", static_cast<int>(vr));
             return {nullptr, vr};
         }
 
@@ -207,7 +207,7 @@ namespace dxvk {
         auto [semaphore, vr] = CreateVkSemaphore(device, vkCreateSemaphore);
 
         if (vr != VK_SUCCESS) {
-            log::info(str::format("Initializing Vulkan Low-Latency with VkNvLowLatency2 implementation failed: create semaphore failed (", vr, ")?!"));
+            log::info("Initializing Vulkan Low-Latency with VkNvLowLatency2 implementation failed: create semaphore failed ({})?!", static_cast<int>(vr));
             return {nullptr, vr};
         }
 
@@ -412,7 +412,7 @@ namespace dxvk {
         auto [semaphore, vr] = CreateVkSemaphore(device, vkCreateSemaphore);
 
         if (vr != VK_SUCCESS) {
-            log::info(str::format("Initializing Vulkan Low-Latency with VkFakeReflex implementation failed: create semaphore failed (", vr, ")?!"));
+            log::info("Initializing Vulkan Low-Latency with VkFakeReflex implementation failed: create semaphore failed ({})?!", static_cast<int>(vr));
             return {nullptr, vr};
         }
 
