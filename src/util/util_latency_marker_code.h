@@ -1,11 +1,11 @@
 #pragma once
 
 #include "../nvapi_private.h"
-#include "util_string.h"
+#include <format>
 
 namespace dxvk {
-    inline std::string fromLatencyMarkerType(const uint32_t type) {
-        static const std::map<uint32_t, std::string> types{
+    inline std::string_view latencyMarkerName(const uint32_t type) {
+        static const std::map<uint32_t, std::string_view> types{
             MAP_ENUM_VALUE(SIMULATION_START),
             MAP_ENUM_VALUE(SIMULATION_END),
             MAP_ENUM_VALUE(RENDERSUBMIT_START),
@@ -22,6 +22,24 @@ namespace dxvk {
         };
 
         auto it = types.find(type);
-        return it != types.end() ? it->second : str::format("UNKNOWN_TYPE/", type);
+        return it != types.end() ? it->second : std::string_view{};
+    }
+
+    namespace log::fmt {
+        struct LatencyMarker {
+            uint32_t value;
+        };
     }
 }
+
+template <>
+struct std::formatter<dxvk::log::fmt::LatencyMarker> {
+    constexpr auto parse(std::format_parse_context& ctx) { return ctx.begin(); }
+
+    auto format(dxvk::log::fmt::LatencyMarker marker, std::format_context& ctx) const {
+        if (auto name = dxvk::latencyMarkerName(marker.value); !name.empty())
+            return std::format_to(ctx.out(), "{}", name);
+
+        return std::format_to(ctx.out(), "UNKNOWN_TYPE/{}", marker.value);
+    }
+};

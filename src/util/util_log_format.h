@@ -8,10 +8,6 @@ namespace dxvk::log::fmt {
         const void* value;
     };
 
-    inline Pointer ptr(const void* value) {
-        return {value};
-    }
-
     struct Handle {
         const void* value;
     };
@@ -64,7 +60,7 @@ struct std::formatter<dxvk::log::fmt::Float> {
 
     auto format(dxvk::log::fmt::Float p, std::format_context& ctx) const {
         if (p.value == 0 || p.value == 1)
-            return std::format_to(ctx.out(), "{:.1f}", p.value == 0 ? 0.0f : 1.0f);
+            return std::format_to(ctx.out(), "{}", p.value == 0 ? "0.0" : "1.0");
 
         return std::format_to(ctx.out(), "{:.6g}", p.value);
     }
@@ -97,15 +93,17 @@ struct std::formatter<dxvk::log::fmt::Descriptor> {
 
 namespace dxvk::log::fmt {
     inline auto formatParams(std::format_context& ctx, const NV_LATENCY_MARKER_PARAMS& p) {
-        return std::format_to(ctx.out(), "{{version={},frameID={},markerType={},rsvd}}", p.version, p.frameID, fromLatencyMarkerType(p.markerType));
+        return std::format_to(ctx.out(), "{{version={},frameID={},markerType={},rsvd}}", p.version, p.frameID, LatencyMarker{p.markerType});
     }
 
     inline auto formatParams(std::format_context& ctx, const NV_ASYNC_FRAME_MARKER_PARAMS& p) {
-        return std::format_to(ctx.out(), "{{version={},frameID={},markerType={},presentFrameID={},rsvd}}", p.version, p.frameID, fromLatencyMarkerType(p.markerType), p.presentFrameID);
+        return std::format_to(ctx.out(), "{{version={},frameID={},markerType={},presentFrameID={},rsvd}}", p.version, p.frameID, LatencyMarker{p.markerType}, p.presentFrameID);
     }
 
     inline auto formatParams(std::format_context& ctx, const NVAPI_D3D12_CREATE_CUBIN_SHADER_PARAMS& p) {
-        return std::format_to(ctx.out(), "{{structSizeIn={},pDevice={},pCubin={},size={},blockX={},blockY={},blockZ={},dynSharedMemBytes={},pShaderName={},flags={}}}", p.structSizeIn, Pointer{p.pDevice}, Pointer{p.pCubin}, p.size, p.blockX, p.blockY, p.blockZ, p.dynSharedMemBytes, p.pShaderName ? p.pShaderName : "nullptr", p.flags);
+        return std::format_to(ctx.out(), "{{structSizeIn={},pDevice={},pCubin={},size={},blockX={},blockY={},blockZ={},dynSharedMemBytes={},pShaderName={},flags={}}}",
+            p.structSizeIn, Pointer{p.pDevice}, Pointer{p.pCubin}, p.size, p.blockX, p.blockY, p.blockZ,
+            p.dynSharedMemBytes, p.pShaderName ? p.pShaderName : "nullptr", p.flags);
     }
 
     inline auto formatParams(std::format_context& ctx, const NVAPI_D3D12_GET_CUDA_MERGED_TEXTURE_SAMPLER_OBJECT_PARAMS& p) {
@@ -121,7 +119,8 @@ namespace dxvk::log::fmt {
     }
 
     inline auto formatParams(std::format_context& ctx, const NV_VULKAN_SET_SLEEP_MODE_PARAMS& p) {
-        return std::format_to(ctx.out(), "{{version={},bLowLatencyMode={},bLowLatencyBoost={},minimumIntervalUs={},rsvd}}", p.version, static_cast<unsigned>(p.bLowLatencyMode), static_cast<unsigned>(p.bLowLatencyBoost), p.minimumIntervalUs);
+        return std::format_to(ctx.out(), "{{version={},bLowLatencyMode={:d},bLowLatencyBoost={:d},minimumIntervalUs={},rsvd}}",
+            p.version, static_cast<bool>(p.bLowLatencyMode), static_cast<bool>(p.bLowLatencyBoost), p.minimumIntervalUs);
     }
 
     inline auto formatParams(std::format_context& ctx, const NV_VULKAN_LATENCY_RESULT_PARAMS& p) {
@@ -139,7 +138,6 @@ namespace dxvk::log::fmt {
     inline auto formatParams(std::format_context& ctx, const NV_NGX_DLSS_OVERRIDE_SET_STATE_PARAMS& p) {
         return std::format_to(ctx.out(), "{{version={},processIdentifier={},feature={},feedbackMask=0x{:x}}}", p.version, p.processIdentifier, static_cast<int>(p.feature), p.feedbackMask);
     }
-
 }
 
 template <typename T>
