@@ -135,20 +135,6 @@ TEST_CASE("D3D12 methods succeed", "[.d3d12]") {
         .LR_SIDE_EFFECT(deviceRefCount++)
         .RETURN(S_OK);
 
-    SECTION("CreateGraphicsPipelineState for other than SetDepthBounds returns not-supported") {
-        FORBID_CALL(device, CreateGraphicsPipelineState(_, _, _));
-
-        // See https://developer.nvidia.com/unlocking-gpu-intrinsics-hlsl how to use NvAPI_D3D12_CreateGraphicsPipelineState
-        auto desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC{};
-        NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC extensionDesc;
-        extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER;
-        extensionDesc.psoExtension = NV_PSO_SET_SHADER_EXTNENSION_SLOT_AND_SPACE;
-        extensionDesc.version = NV_SET_SHADER_EXTENSION_SLOT_DESC_VER;
-        const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
-        ID3D12PipelineState* pipelineState = nullptr;
-        REQUIRE(NvAPI_D3D12_CreateGraphicsPipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_NOT_SUPPORTED);
-    }
-
     SECTION("D3D12 methods without VKD3D-Proton return error") {
         ALLOW_CALL(device, QueryInterface(__uuidof(ID3D12DeviceExt), _))
             .RETURN(E_NOINTERFACE);
@@ -444,26 +430,66 @@ TEST_CASE("D3D12 methods succeed", "[.d3d12]") {
     }
 
     SECTION("CreateGraphicsPipelineState succeeds") {
+        // See https://developer.nvidia.com/unlocking-gpu-intrinsics-hlsl how to use NvAPI_D3D12_CreateGraphicsPipelineState
+
+        SECTION("CreateGraphicsPipelineState without extensions returns OK") {
+            auto desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC{};
+            ID3D12PipelineState* pipelineState = nullptr;
+
+            REQUIRE_CALL(device, CreateGraphicsPipelineState(&desc, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(&pipelineState)))
+                .RETURN(S_OK);
+
+            REQUIRE(NvAPI_D3D12_CreateGraphicsPipelineState(&device, &desc, 0, nullptr, &pipelineState) == NVAPI_OK);
+        }
+
+        SECTION("CreateGraphicsPipelineState for other than SetDepthBounds returns not-supported") {
+            FORBID_CALL(device, CreateGraphicsPipelineState(_, _, _));
+
+            auto desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC{};
+            NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC extensionDesc;
+            extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1;
+            extensionDesc.psoExtension = NV_PSO_SET_SHADER_EXTNENSION_SLOT_AND_SPACE;
+            extensionDesc.version = NV_SET_SHADER_EXTENSION_SLOT_DESC_VER_1;
+            const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
+            ID3D12PipelineState* pipelineState = nullptr;
+            REQUIRE(NvAPI_D3D12_CreateGraphicsPipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_NOT_SUPPORTED);
+        }
+
         SECTION("CreateGraphicsPipelineState for SetDepthBounds returns OK") {
             // See https://developer.nvidia.com/unlocking-gpu-intrinsics-hlsl how to use NvAPI_D3D12_CreateGraphicsPipelineState
             auto desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC{};
             NVAPI_D3D12_PSO_ENABLE_DEPTH_BOUND_TEST_DESC_V1 extensionDesc{};
             extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1;
             extensionDesc.psoExtension = NV_PSO_ENABLE_DEPTH_BOUND_TEST_EXTENSION;
-            extensionDesc.version = NV_ENABLE_DEPTH_BOUND_TEST_PSO_EXTENSION_DESC_VER;
+            extensionDesc.version = NV_ENABLE_DEPTH_BOUND_TEST_PSO_EXTENSION_DESC_VER_1;
             extensionDesc.EnableDBT = true;
             const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
             ID3D12PipelineState* pipelineState = nullptr;
+
             REQUIRE_CALL(device, CreateGraphicsPipelineState(&desc, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(&pipelineState)))
                 .RETURN(S_OK);
 
             REQUIRE(NvAPI_D3D12_CreateGraphicsPipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_OK);
         }
 
-        SECTION("CreateGraphicsPipelineState with unknown struct version returns incompatible-struct-version") {
+        SECTION("CreateGraphicsPipelineState for SetDepthBounds with unknown struct version returns incompatible-struct-version") {
+            // See https://developer.nvidia.com/unlocking-gpu-intrinsics-hlsl how to use NvAPI_D3D12_CreateGraphicsPipelineState
+            auto desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC{};
+            NVAPI_D3D12_PSO_ENABLE_DEPTH_BOUND_TEST_DESC_V1 extensionDesc{};
+            extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1;
+            extensionDesc.psoExtension = NV_PSO_ENABLE_DEPTH_BOUND_TEST_EXTENSION;
+            extensionDesc.version = NV_ENABLE_DEPTH_BOUND_TEST_PSO_EXTENSION_DESC_VER_1 + 1;
+            const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
+            ID3D12PipelineState* pipelineState = nullptr;
+            REQUIRE(NvAPI_D3D12_CreateGraphicsPipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_INCOMPATIBLE_STRUCT_VERSION);
+        }
+
+        SECTION("CreateGraphicsPipelineState with unknown base struct version returns incompatible-struct-version") {
             auto desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC{};
             NVAPI_D3D12_PSO_ENABLE_DEPTH_BOUND_TEST_DESC extensionDesc;
             extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1 + 1;
+            extensionDesc.psoExtension = NV_PSO_ENABLE_DEPTH_BOUND_TEST_EXTENSION;
+            extensionDesc.version = NV_ENABLE_DEPTH_BOUND_TEST_PSO_EXTENSION_DESC_VER;
             const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
             ID3D12PipelineState* pipelineState = nullptr;
             REQUIRE(NvAPI_D3D12_CreateGraphicsPipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_INCOMPATIBLE_STRUCT_VERSION);
@@ -477,6 +503,8 @@ TEST_CASE("D3D12 methods succeed", "[.d3d12]") {
             auto desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC{};
             NVAPI_D3D12_PSO_ENABLE_DEPTH_BOUND_TEST_DESC extensionDesc;
             extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER;
+            extensionDesc.psoExtension = NV_PSO_ENABLE_DEPTH_BOUND_TEST_EXTENSION;
+            extensionDesc.version = NV_ENABLE_DEPTH_BOUND_TEST_PSO_EXTENSION_DESC_VER;
             const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
             ID3D12PipelineState* pipelineState = nullptr;
             REQUIRE(NvAPI_D3D12_CreateGraphicsPipelineState(&device, &desc, 1, extensions, &pipelineState) != NVAPI_INCOMPATIBLE_STRUCT_VERSION);
