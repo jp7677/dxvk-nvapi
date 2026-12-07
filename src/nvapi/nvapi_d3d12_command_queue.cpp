@@ -44,7 +44,10 @@ namespace dxvk {
     }
 
     NvapiD3d12CommandQueue::NvapiD3d12CommandQueue(ID3D12CommandQueueExt* vkd3dCommandQueue)
-        : m_vkd3dCommandQueue(vkd3dCommandQueue) {}
+        : m_vkd3dCommandQueue(vkd3dCommandQueue) {
+        static_assert(std::is_trivially_destructible<NvapiD3d12CommandQueue>{},
+            "Instances of this class are put into D3D private object store and cannot have a nontrivial destructor.");
+    }
 
     HRESULT NvapiD3d12CommandQueue::NotifyOutOfBandCommandQueue(D3D12_OUT_OF_BAND_CQ_TYPE type) const {
         if (!m_vkd3dCommandQueue)

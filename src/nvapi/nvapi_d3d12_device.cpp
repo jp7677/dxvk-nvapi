@@ -90,6 +90,9 @@ namespace dxvk {
 
     NvapiD3d12Device::NvapiD3d12Device(ID3D12DeviceExt* vkd3dDevice)
         : m_vkd3dDevice(static_cast<ID3D12DeviceExt5*>(vkd3dDevice)) { // NOLINT(*-pro-type-static-cast-downcast)
+        static_assert(std::is_trivially_destructible<NvapiD3d12Device>{},
+            "Instances of this class are put into D3D private object store and cannot have a nontrivial destructor.");
+
         if (!vkd3dDevice)
             return;
 
