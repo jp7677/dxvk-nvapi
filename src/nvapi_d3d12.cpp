@@ -518,11 +518,31 @@ NVAPI_FUNCTION NvAPI_D3D12_IsFatbinPTXSupported(ID3D12Device* pDevice, bool* isS
     return Ok(str::format(n, "(", *isSupported ? "Supported" : "Unsupported", ")"), alreadyLoggedOk);
 }
 
-inline static bool CreateGraphicsPipelineState(ID3D12Device* device, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pipelineStateDescription, NvU32 numberOfExtensions, const NVAPI_D3D12_PSO_EXTENSION_DESC** extensions, ID3D12PipelineState** pipelineState) {
-    if (numberOfExtensions != 1 || extensions[0]->psoExtension != NV_PSO_ENABLE_DEPTH_BOUND_TEST_EXTENSION)
-        return false;
+inline static NvAPI_Status CreateGraphicsPipelineState(ID3D12Device* device, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pipelineStateDescription, NvU32 numberOfExtensions, const NVAPI_D3D12_PSO_EXTENSION_DESC** extensions, ID3D12PipelineState** pipelineState) {
+    if (numberOfExtensions == 0) {
+        return SUCCEEDED(device->CreateGraphicsPipelineState(pipelineStateDescription, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(pipelineState)))
+            ? NVAPI_OK
+            : NVAPI_ERROR;
+    }
 
-    return SUCCEEDED(device->CreateGraphicsPipelineState(pipelineStateDescription, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(pipelineState)));
+    if (!extensions)
+        return NVAPI_INVALID_ARGUMENT;
+
+    if (numberOfExtensions == 1 && extensions[0]->psoExtension == NV_PSO_ENABLE_DEPTH_BOUND_TEST_EXTENSION) {
+        if (extensions[0]->baseVersion != NV_PSO_EXTENSION_DESC_VER_1)
+            return NVAPI_INCOMPATIBLE_STRUCT_VERSION;
+
+        auto extension = reinterpret_cast<const NVAPI_D3D12_PSO_ENABLE_DEPTH_BOUND_TEST_DESC*>(extensions[0]);
+
+        if (extension->version != NV_ENABLE_DEPTH_BOUND_TEST_PSO_EXTENSION_DESC_VER_1)
+            return NVAPI_INCOMPATIBLE_STRUCT_VERSION;
+
+        return SUCCEEDED(device->CreateGraphicsPipelineState(pipelineStateDescription, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(pipelineState)))
+            ? NVAPI_OK
+            : NVAPI_ERROR;
+    }
+
+    return NVAPI_NOT_SUPPORTED;
 }
 
 NVAPI_FUNCTION NvAPI_D3D12_CreateGraphicsPipelineState(ID3D12Device* pDevice, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pPSODesc, NvU32 numExtensions, const NVAPI_D3D12_PSO_EXTENSION_DESC** ppExtensions, ID3D12PipelineState** ppPSO) {
@@ -532,25 +552,28 @@ NVAPI_FUNCTION NvAPI_D3D12_CreateGraphicsPipelineState(ID3D12Device* pDevice, co
     if (log::tracing())
         log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pPSODesc), numExtensions, log::fmt::ptr(ppExtensions), log::fmt::ptr(ppPSO));
 
-    if (!pDevice || !pPSODesc || !ppExtensions || !ppPSO)
+    if (!pDevice || !pPSODesc || !ppPSO)
         return InvalidArgument(n);
-
-    if (numExtensions == 0)
-        return InvalidArgument(n);
-
-    if (ppExtensions[0]->baseVersion != NV_PSO_EXTENSION_DESC_VER_1)
-        return IncompatibleStructVersion(n, ppExtensions[0]->baseVersion);
 
     std::string extensionNames;
     for (auto i = 0U; i < numExtensions; i++)
         extensionNames += str::format(fromPsoExtension(ppExtensions[i]->psoExtension), ",");
 
-    extensionNames.pop_back();
+    if (!extensionNames.empty())
+        extensionNames.pop_back();
 
-    if (!CreateGraphicsPipelineState(pDevice, pPSODesc, numExtensions, ppExtensions, ppPSO))
-        return NotSupported(str::format(n, " (", numExtensions, "/", extensionNames, ")"));
-
-    return Ok(str::format(n, " (", numExtensions, "/", extensionNames, ")"), alreadyLoggedOk);
+    switch (CreateGraphicsPipelineState(pDevice, pPSODesc, numExtensions, ppExtensions, ppPSO)) {
+        case NVAPI_OK:
+            return Ok(str::format(n, " (", numExtensions, "/", extensionNames, ")"), alreadyLoggedOk);
+        case NVAPI_INVALID_ARGUMENT:
+            return InvalidArgument(str::format(n, " (", numExtensions, "/", extensionNames, ")"));
+        case NVAPI_INCOMPATIBLE_STRUCT_VERSION:
+            return IncompatibleStructVersion(n, ppExtensions[0]->baseVersion);
+        case NVAPI_NOT_SUPPORTED:
+            return NotSupported(str::format(n, " (", numExtensions, "/", extensionNames, ")"));
+        default:
+            return Error(str::format(n, " (", numExtensions, "/", extensionNames, ")"));
+    }
 }
 
 NVAPI_FUNCTION NvAPI_D3D12_SetNvShaderExtnSlotSpace(IUnknown* pDev, NvU32 uavSlot, NvU32 uavSpace) {
