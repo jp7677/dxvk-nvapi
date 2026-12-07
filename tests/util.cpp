@@ -1,6 +1,10 @@
 #include "nvapi_tests_private.h"
 #include "../src/util/util_drs.h"
+#include "../src/util/util_error.h"
 #include "../src/util/util_log.h"
+#include "../src/util/util_op_code.h"
+#include "../src/util/util_pso_extension.h"
+#include "../src/util/util_raytracing_caps.h"
 #include "../src/util/util_string.h"
 #include "../src/util/util_version.h"
 
@@ -59,6 +63,12 @@ TEST_CASE("DRS", "[.util]") {
 }
 
 TEST_CASE("Log", "[.util]") {
+    REQUIRE(std::format("{}", NVAPI_NVIDIA_DEVICE_NOT_FOUND) == "-6/NVAPI_NVIDIA_DEVICE_NOT_FOUND");
+    REQUIRE(std::format("{}", NVAPI_D3D12_RAYTRACING_CAPS_TYPE_INVALID) == "-1/NVAPI_D3D12_RAYTRACING_CAPS_TYPE_INVALID");
+    REQUIRE(std::format("{}", NV_PSO_RASTER_EXTENSION) == "0/NV_PSO_RASTER_EXTENSION");
+    REQUIRE(std::format("{}", dxvk::log::fmt::ShaderOpcode{NV_EXTN_OP_SHFL}) == "1/NV_EXTN_OP_SHFL");
+    REQUIRE(std::format("{}", dxvk::log::fmt::ShaderOpcode{999}) == "999/UNKNOWN_EXTN_OP");
+
     REQUIRE(std::format("{}", dxvk::log::fmt::Handle{nullptr}) == "hnd=0x0");
     REQUIRE(std::format("{}", dxvk::log::fmt::Handle{reinterpret_cast<void*>(0x2a)}) == "hnd=0x2a");
     REQUIRE(std::format("{}", dxvk::log::fmt::Pointer{nullptr}) == "nullptr");
