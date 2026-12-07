@@ -7,12 +7,12 @@ namespace dxvk {
         const auto nvmlModuleName = "nvml.dll";
         m_nvmlModule = ::LoadLibraryA(nvmlModuleName);
         if (m_nvmlModule)
-            log::info(str::format("Successfully loaded ", nvmlModuleName));
+            log::info("Successfully loaded {}", nvmlModuleName);
 
         if (!m_nvmlModule) {
             auto lastError = ::GetLastError();
             if (lastError != ERROR_MOD_NOT_FOUND) // Ignore library not found
-                log::info(str::format("Loading ", nvmlModuleName, " failed with error code: ", lastError));
+                log::info("Loading {} failed with error code: {}", nvmlModuleName, lastError);
 
             return;
         }
@@ -45,13 +45,13 @@ namespace dxvk {
             || !m_nvmlShutdown
             || !m_nvmlErrorString
             || !m_nvmlDeviceGetHandleByPciBusId_v2)
-            log::info(str::format("NVML loaded but initialization failed"));
+            log::info("NVML loaded but initialization failed");
         else {
             auto result = m_nvmlInit_v2();
             if (result == NVML_SUCCESS)
                 return;
 
-            log::info(str::format("NVML loaded but initialization failed with error: ", Nvml::ErrorString(result)));
+            log::info("NVML loaded but initialization failed with error: {}", Nvml::ErrorString(result));
         }
 
         ::FreeLibrary(m_nvmlModule);

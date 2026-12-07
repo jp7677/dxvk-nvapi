@@ -20,7 +20,7 @@ NVAPI_FUNCTION NvAPI_D3D12_IsNvShaderExtnOpCodeSupported(ID3D12Device* pDevice, 
     thread_local bool alreadyLoggedNoImplementation = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), opCode, log::fmt::ptr(pSupported));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::ShaderOpcode{opCode}, log::fmt::Pointer{pSupported});
 
     if (!pDevice || !pSupported)
         return InvalidArgument(n);
@@ -41,14 +41,14 @@ NVAPI_FUNCTION NvAPI_D3D12_IsNvShaderExtnOpCodeSupported(ID3D12Device* pDevice, 
     } else
         *pSupported = env::isD3d12NvShaderExtnEnabled() && device->IsNvShaderExtnOpCodeSupported(opCode);
 
-    return Ok(str::format(n, " (", opCode, "/", fromCode(opCode), ": ", *pSupported ? "Supported)" : "Unsupported)"));
+    return Ok(n, "{}: {}", log::fmt::ShaderOpcode{opCode}, *pSupported ? "Supported" : "Unsupported");
 }
 
 NVAPI_FUNCTION NvAPI_D3D12_EnumerateMetaCommands(ID3D12Device* pDevice, NvU32* pNumMetaCommands, NVAPI_META_COMMAND_DESC* pDescs) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pNumMetaCommands), log::fmt::ptr(pDescs));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pNumMetaCommands}, log::fmt::Pointer{pDescs});
 
     if (!pDevice || !pNumMetaCommands)
         return InvalidArgument(n);
@@ -65,7 +65,7 @@ NVAPI_FUNCTION NvAPI_D3D12_CreateCubinComputeShaderEx(ID3D12Device* pDevice, con
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(cubinData), cubinSize, blockX, blockY, blockZ, smemSize, log::fmt::ptr(shaderName), log::fmt::ptr(pShader));
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{cubinData}, cubinSize, blockX, blockY, blockZ, smemSize, log::fmt::Pointer{shaderName}, log::fmt::Pointer{pShader});
 
     if (!pDevice || !shaderName || !pShader)
         return InvalidArgument(n);
@@ -91,7 +91,7 @@ NVAPI_FUNCTION NvAPI_D3D12_CreateCubinComputeShaderWithName(ID3D12Device* pDevic
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(cubinData), cubinSize, blockX, blockY, blockZ, log::fmt::ptr(shaderName), log::fmt::ptr(pShader));
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{cubinData}, cubinSize, blockX, blockY, blockZ, log::fmt::Pointer{shaderName}, log::fmt::Pointer{pShader});
 
     if (!pDevice || !shaderName || !pShader)
         return InvalidArgument(n);
@@ -117,7 +117,7 @@ NVAPI_FUNCTION NvAPI_D3D12_CreateCubinComputeShader(ID3D12Device* pDevice, const
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(cubinData), cubinSize, blockX, blockY, blockZ, log::fmt::ptr(pShader));
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{cubinData}, cubinSize, blockX, blockY, blockZ, log::fmt::Pointer{pShader});
 
     if (!pDevice || !pShader)
         return InvalidArgument(n);
@@ -143,7 +143,7 @@ NVAPI_FUNCTION NvAPI_D3D12_DestroyCubinComputeShader(ID3D12Device* pDevice, NVDX
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::hnd(pShader));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Handle{pShader});
 
     if (!pDevice)
         return InvalidArgument(n);
@@ -169,7 +169,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetCudaTextureObject(ID3D12Device* pDevice, D3D12_CPU
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::d3d12_cpu_descriptor_handle(srvHandle), log::fmt::d3d12_cpu_descriptor_handle(samplerHandle), log::fmt::ptr(cudaTextureHandle));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Descriptor{srvHandle.ptr}, log::fmt::Descriptor{samplerHandle.ptr}, log::fmt::Pointer{cudaTextureHandle});
 
     if (!pDevice || !cudaTextureHandle)
         return InvalidArgument(n);
@@ -195,7 +195,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetCudaSurfaceObject(ID3D12Device* pDevice, D3D12_CPU
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::d3d12_cpu_descriptor_handle(uavHandle), log::fmt::ptr(cudaSurfaceHandle));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Descriptor{uavHandle.ptr}, log::fmt::Pointer{cudaSurfaceHandle});
 
     if (!pDevice || !cudaSurfaceHandle)
         return InvalidArgument(n);
@@ -223,7 +223,7 @@ NVAPI_FUNCTION NvAPI_D3D12_CreateCubinComputeShaderExV2(NVAPI_D3D12_CREATE_CUBIN
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::nvapi_d3d12_create_cubin_shader_params(pParams));
+        log::trace(n, "{}", log::fmt::Params{pParams});
 
     if (!NvapiD3d12Device::Cubin64bitSupportAvailable(resourceFactory.get(), nvapiAdapterRegistry.get()))
         return NoImplementation(n, alreadyLoggedNoImplementation);
@@ -276,7 +276,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetCudaMergedTextureSamplerObject(NVAPI_D3D12_GET_CUD
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::nvapi_d3d12_get_cuda_merged_texture_sampler_object_params(pParams));
+        log::trace(n, "{}", log::fmt::Params{pParams});
 
     if (!NvapiD3d12Device::Cubin64bitSupportAvailable(resourceFactory.get(), nvapiAdapterRegistry.get()))
         return NoImplementation(n, alreadyLoggedNoImplementation);
@@ -323,7 +323,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetCudaIndependentDescriptorObject(NVAPI_D3D12_GET_CU
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::nvapi_d3d12_get_cuda_independent_descriptor_object_params(pParams));
+        log::trace(n, "{}", log::fmt::Params{pParams});
 
     if (!NvapiD3d12Device::Cubin64bitSupportAvailable(resourceFactory.get(), nvapiAdapterRegistry.get()))
         return NoImplementation(n, alreadyLoggedNoImplementation);
@@ -368,7 +368,7 @@ NVAPI_FUNCTION NvAPI_D3D12_LaunchCubinShader(ID3D12GraphicsCommandList* pCmdList
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pCmdList), log::fmt::hnd(pShader), blockX, blockY, blockZ, log::fmt::ptr(params), paramSize);
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}", log::fmt::Pointer{pCmdList}, log::fmt::Handle{pShader}, blockX, blockY, blockZ, log::fmt::Pointer{params}, paramSize);
 
     if (!pCmdList)
         return InvalidArgument(n);
@@ -394,7 +394,7 @@ NVAPI_FUNCTION NvAPI_D3D12_CaptureUAVInfo(ID3D12Device* pDevice, NVAPI_UAV_INFO*
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pUAVInfo));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pUAVInfo});
 
     if (!pDevice || !pUAVInfo)
         return InvalidArgument(n);
@@ -417,7 +417,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetGraphicsCapabilities(IUnknown* pDevice, NvU32 stru
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), structVersion, log::fmt::ptr(pGraphicsCaps));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDevice}, structVersion, log::fmt::Pointer{pGraphicsCaps});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -451,7 +451,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetGraphicsCapabilities(IUnknown* pDevice, NvU32 stru
     }
 
     if (!adapter)
-        return Ok(str::format(n, " (sm_0)"));
+        return Ok(n, "sm_0");
 
     // From https://arnon.dk/matching-sm-architectures-arch-and-gencode-for-various-nvidia-cards/ and https://en.wikipedia.org/wiki/CUDA#GPUs_supported
     // Note: One might think that SM here is D3D12 Shader Model, in fact it is the "Streaming Multiprocessor" architecture version
@@ -492,7 +492,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetGraphicsCapabilities(IUnknown* pDevice, NvU32 stru
     // so we might be wrong here in case of an old VKD3D-Proton version or when VKD3D_DISABLE_EXTENSIONS is in use
     pGraphicsCaps->bVariablePixelRateShadingSupported = adapter->IsVkDeviceExtensionSupported(VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME);
 
-    return Ok(str::format(n, " (sm_", pGraphicsCaps->majorSMVersion, pGraphicsCaps->minorSMVersion, ")"));
+    return Ok(n, "sm_{}{}", pGraphicsCaps->majorSMVersion, pGraphicsCaps->minorSMVersion);
 }
 
 NVAPI_FUNCTION NvAPI_D3D12_IsFatbinPTXSupported(ID3D12Device* pDevice, bool* isSupported) {
@@ -502,7 +502,7 @@ NVAPI_FUNCTION NvAPI_D3D12_IsFatbinPTXSupported(ID3D12Device* pDevice, bool* isS
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(isSupported));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{isSupported});
 
     if (!pDevice || !isSupported)
         return InvalidArgument(n);
@@ -515,7 +515,7 @@ NVAPI_FUNCTION NvAPI_D3D12_IsFatbinPTXSupported(ID3D12Device* pDevice, bool* isS
     if (!*isSupported)
         return Error(n, alreadyLoggedError);
 
-    return Ok(str::format(n, "(", *isSupported ? "Supported" : "Unsupported", ")"), alreadyLoggedOk);
+    return Ok(n, alreadyLoggedOk, "Supported");
 }
 
 inline static bool CreateGraphicsPipelineState(ID3D12Device* device, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pipelineStateDescription, NvU32 numberOfExtensions, const NVAPI_D3D12_PSO_EXTENSION_DESC** extensions, ID3D12PipelineState** pipelineState) {
@@ -530,7 +530,7 @@ NVAPI_FUNCTION NvAPI_D3D12_CreateGraphicsPipelineState(ID3D12Device* pDevice, co
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pPSODesc), numExtensions, log::fmt::ptr(ppExtensions), log::fmt::ptr(ppPSO));
+        log::trace(n, "{}, {}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pPSODesc}, numExtensions, log::fmt::Pointer{ppExtensions}, log::fmt::Pointer{ppPSO});
 
     if (!pDevice || !pPSODesc || !ppExtensions || !ppPSO)
         return InvalidArgument(n);
@@ -541,16 +541,11 @@ NVAPI_FUNCTION NvAPI_D3D12_CreateGraphicsPipelineState(ID3D12Device* pDevice, co
     if (ppExtensions[0]->baseVersion != NV_PSO_EXTENSION_DESC_VER_1)
         return IncompatibleStructVersion(n, ppExtensions[0]->baseVersion);
 
-    std::string extensionNames;
-    for (auto i = 0U; i < numExtensions; i++)
-        extensionNames += str::format(fromPsoExtension(ppExtensions[i]->psoExtension), ",");
-
-    extensionNames.pop_back();
-
+    const log::fmt::PsoExtensions extensionNames{{ppExtensions, numExtensions}};
     if (!CreateGraphicsPipelineState(pDevice, pPSODesc, numExtensions, ppExtensions, ppPSO))
-        return NotSupported(str::format(n, " (", numExtensions, "/", extensionNames, ")"));
+        return NotSupported(n, "{}/{}", numExtensions, extensionNames);
 
-    return Ok(str::format(n, " (", numExtensions, "/", extensionNames, ")"), alreadyLoggedOk);
+    return Ok(n, alreadyLoggedOk, "{}/{}", numExtensions, extensionNames);
 }
 
 NVAPI_FUNCTION NvAPI_D3D12_SetNvShaderExtnSlotSpace(IUnknown* pDev, NvU32 uavSlot, NvU32 uavSpace) {
@@ -560,7 +555,7 @@ NVAPI_FUNCTION NvAPI_D3D12_SetNvShaderExtnSlotSpace(IUnknown* pDev, NvU32 uavSlo
     thread_local bool alreadyLoggedError = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDev), uavSlot, uavSpace);
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDev}, uavSlot, uavSpace);
 
     if (!pDev)
         return InvalidArgument(n);
@@ -593,7 +588,7 @@ NVAPI_FUNCTION NvAPI_D3D12_SetNvShaderExtnSlotSpaceLocalThread(IUnknown* pDev, N
     thread_local bool alreadyLoggedError = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDev), uavSlot, uavSpace);
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDev}, uavSlot, uavSpace);
 
     if (!pDev)
         return InvalidArgument(n);
@@ -634,7 +629,7 @@ NVAPI_FUNCTION NvAPI_D3D12_SetDepthBoundsTestValues(ID3D12GraphicsCommandList* p
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pCommandList), log::fmt::flt(minDepth), log::fmt::flt(maxDepth));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pCommandList}, log::fmt::Float{minDepth}, log::fmt::Float{maxDepth});
 
     if (!pCommandList)
         return InvalidArgument(n);
@@ -670,7 +665,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetRaytracingCaps(ID3D12Device* pDevice, NVAPI_D3D12_
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), type, log::fmt::ptr(pData), dataSize);
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Pointer{pDevice}, type, log::fmt::Pointer{pData}, dataSize);
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -745,10 +740,10 @@ NVAPI_FUNCTION NvAPI_D3D12_GetRaytracingCaps(ID3D12Device* pDevice, NVAPI_D3D12_
             break;
 
         default:
-            return InvalidArgument(str::format(n, " (", type, ")"));
+            return InvalidArgument(n, "{}", type);
     }
 
-    return Ok(str::format(n, " (", type, "/", fromRaytracingCaps(type), ": ", (supported ? "Supported" : "Unsupported"), ")"));
+    return Ok(n, "{}: {}", type, supported ? "Supported" : "Unsupported");
 }
 
 NVAPI_FUNCTION NvAPI_D3D12_GetRaytracingAccelerationStructurePrebuildInfoEx(ID3D12Device5* pDevice, NVAPI_GET_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO_EX_PARAMS* pParams) {
@@ -757,7 +752,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetRaytracingAccelerationStructurePrebuildInfoEx(ID3D
     thread_local bool alreadyLoggedNoImplementation = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pParams});
 
     if (!pDevice || !pParams)
         return InvalidArgument(n);
@@ -800,7 +795,7 @@ NVAPI_FUNCTION NvAPI_D3D12_BuildRaytracingAccelerationStructureEx(ID3D12Graphics
     thread_local bool alreadyLoggedNoImplementation = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pCommandList), log::fmt::ptr(pParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pCommandList}, log::fmt::Pointer{pParams});
 
     if (!pCommandList || !pParams)
         return InvalidArgument(n);
@@ -846,7 +841,7 @@ NVAPI_FUNCTION NvAPI_D3D12_GetRaytracingOpacityMicromapArrayPrebuildInfo(ID3D12D
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pParams});
 
     if (!pDevice || !pParams)
         return InvalidArgument(n);
@@ -891,7 +886,7 @@ NVAPI_FUNCTION NvAPI_D3D12_SetCreatePipelineStateOptions(ID3D12Device5* pDevice,
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pState));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pState});
 
     if (!pDevice || !pState)
         return InvalidArgument(n);
@@ -945,7 +940,7 @@ NVAPI_FUNCTION NvAPI_D3D12_CheckDriverMatchingIdentifierEx(ID3D12Device5* pDevic
     thread_local bool alreadyLoggedNoImplementation = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pParams});
 
     if (!pDevice || !pParams)
         return InvalidArgument(n);
@@ -982,7 +977,7 @@ NVAPI_FUNCTION NvAPI_D3D12_BuildRaytracingOpacityMicromapArray(ID3D12GraphicsCom
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pCommandList), log::fmt::ptr(pParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pCommandList}, log::fmt::Pointer{pParams});
 
     if (!pCommandList || !pParams)
         return InvalidArgument(n);
@@ -1053,7 +1048,7 @@ NVAPI_FUNCTION NvAPI_D3D12_RelocateRaytracingOpacityMicromapArray(ID3D12Graphics
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pCommandList), log::fmt::ptr(pParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pCommandList}, log::fmt::Pointer{pParams});
 
     if (!pCommandList || !pParams)
         return InvalidArgument(n);
@@ -1079,7 +1074,7 @@ NVAPI_FUNCTION NvAPI_D3D12_EmitRaytracingOpacityMicromapArrayPostbuildInfo(ID3D1
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pCommandList), log::fmt::ptr(pParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pCommandList}, log::fmt::Pointer{pParams});
 
     if (!pCommandList || !pParams)
         return InvalidArgument(n);
@@ -1101,8 +1096,7 @@ NVAPI_FUNCTION NvAPI_D3D12_EmitRaytracingOpacityMicromapArrayPostbuildInfo(ID3D1
             d3d12Desc.InfoType = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_POSTBUILD_INFO_CURRENT_SIZE;
             break;
         default:
-            log::info(str::format("Unsupported NVAPI OMM-Array postbuild info type: ",
-                static_cast<int>(pParams->pDesc->infoType)));
+            log::info("Unsupported NVAPI OMM-Array postbuild info type: {}", static_cast<int>(pParams->pDesc->infoType));
             return InvalidArgument(n);
     }
 
@@ -1123,7 +1117,7 @@ NVAPI_FUNCTION NvAPI_D3D12_NotifyOutOfBandCommandQueue(ID3D12CommandQueue* pComm
     thread_local bool alreadyLoggedError = false;
 
     if (log::tracing())
-        log::trace(n, cqType);
+        log::trace(n, "{}", static_cast<int>(cqType));
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -1166,7 +1160,7 @@ NVAPI_FUNCTION NvAPI_D3D12_SetAsyncFrameMarker(ID3D12CommandQueue* pCommandQueue
     thread_local bool alreadyLoggedMarkerTypeNotSupported = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pCommandQueue), log::fmt::nv_async_frame_marker_params(pSetAsyncFrameMarkerParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pCommandQueue}, log::fmt::Params{pSetAsyncFrameMarkerParams});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -1188,7 +1182,7 @@ NVAPI_FUNCTION NvAPI_D3D12_SetAsyncFrameMarker(ID3D12CommandQueue* pCommandQueue
     if (!markerType.has_value()) {
         // Silently drop unsupported marker types
         if (!std::exchange(alreadyLoggedMarkerTypeNotSupported, true))
-            log::info(str::format("Not supported NV_LATENCY_MARKER_TYPE: ", pSetAsyncFrameMarkerParams->markerType));
+            log::info("Not supported NV_LATENCY_MARKER_TYPE: {}", pSetAsyncFrameMarkerParams->markerType);
 
         return Ok(n, alreadyLoggedOk);
     }

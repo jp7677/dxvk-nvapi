@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstring>
 #include <ctime>
+#include <format>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -29,6 +30,7 @@
 #include <sstream>
 #include <string_view>
 #include <string>
+#include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -66,10 +68,6 @@
 #define __builtin_unreachable() __assume(false);
 #include <intrin.h>
 #endif
-
-// clang-format off
-#define MAP_ENUM_VALUE(v) {v, #v}
-// clang-format on
 
 #define NVAPI_QUERY_INTERFACE extern "C" void* __cdecl
 #define NVAPI_FUNCTION extern "C" NvAPI_Status __cdecl

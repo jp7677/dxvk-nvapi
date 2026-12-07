@@ -175,7 +175,7 @@ namespace dxvk::env {
         static bool alreadyLogged = false;
         if (getExecutableName() == std::string("Rtxpt.exe")) {
             if (!std::exchange(alreadyLogged, true))
-                log::info(str::format("NVIDIA RTX Path Tracing Sample (Rtxpt.exe) detected"));
+                log::info("NVIDIA RTX Path Tracing Sample (Rtxpt.exe) detected");
 
             return true;
         }
@@ -221,10 +221,10 @@ namespace dxvk::env {
 #undef CHECK_ARCH
 
             if (override) {
-                log::info(str::format("GPU Architecture overriden to ", overrideStr, " via ", gpuArchEnvName, ", this will take precedence"));
+                log::info("GPU Architecture overriden to {} via {}, this will take precedence", overrideStr, gpuArchEnvName);
                 return override;
             } else {
-                log::info(str::format(gpuArchEnvName, " was set to unrecognized value ", overrideStr, " and will be ignored"));
+                log::info("{} was set to unrecognized value {} and will be ignored", gpuArchEnvName, overrideStr);
             }
         }
 

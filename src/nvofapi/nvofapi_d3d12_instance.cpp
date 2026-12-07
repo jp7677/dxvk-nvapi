@@ -92,11 +92,10 @@ namespace dxvk {
 
     void NvOFInstanceD3D12::RegisterBuffer(const NV_OF_REGISTER_RESOURCE_PARAMS_D3D12* registerParams) {
         NV_OF_REGISTER_RESOURCE_PARAMS_VK vkParams{};
-        log::info(
-            str::format("RegisterBuffer DX: resource: ",
-                registerParams->resource, " inputFencePoint: ",
-                registerParams->inputFencePoint.fence, " outputFencePoint: ",
-                registerParams->outputFencePoint.fence));
+        log::info("RegisterBuffer DX: resource: {} inputFencePoint: {} outputFencePoint: {}",
+            static_cast<const void*>(registerParams->resource),
+            static_cast<const void*>(registerParams->inputFencePoint.fence),
+            static_cast<const void*>(registerParams->outputFencePoint.fence));
         // Convert D3D12 params to VK params
         //
         // ID3D12Resource -> VK Image / VkFormat pair

@@ -1,6 +1,5 @@
 #include "util_log.h"
 #include "util_env.h"
-#include "util_string.h"
 
 using PFN_wineDbgOutput = int(__cdecl*)(const char*);
 
@@ -19,54 +18,75 @@ namespace dxvk::log {
     static PFN_wineDbgOutput wineDbgOutput = nullptr;
     static std::mutex fileStreamMutex;
 
-    void print(const std::string_view logMessage) {
-        auto line = str::format(logMessage, '\n'); // Do not flush buffers
-        if (wineDbgOutput)
-            wineDbgOutput(line.c_str());
-        else
-            std::cerr << line;
+    // Wine's ntdll rejects writes of size greater than this
+    constexpr size_t wineBufferSize = 1020;
+
+    static void printWine(Message message) {
+        using namespace std::string_view_literals;
+
+        char buffer[wineBufferSize];
+        auto result = std::format_to_n(buffer, sizeof(buffer), "{}\n\0"sv, message);
+        if (result.size > std::ssize(buffer)) {
+            buffer[sizeof(buffer) - 2] = '\n';
+            buffer[sizeof(buffer) - 1] = '\0';
+        }
+        wineDbgOutput(buffer);
     }
 
-    void initialize(std::ofstream& filestream) {
+    static void print(Message message, std::ofstream* file = nullptr) {
+        if (wineDbgOutput) {
+            printWine(message);
+            if (!file)
+                return;
+        }
+
+        auto line = std::format("{}\n", message);
+        if (!wineDbgOutput)
+            std::cerr << line;
+
+        if (file) {
+            std::scoped_lock lock(fileStreamMutex);
+            *file << line << std::flush;
+        }
+    }
+
+    static std::ofstream initialize() {
 #if defined(_WIN32)
         if (auto ntdllModule = ::GetModuleHandleA("ntdll.dll"))
             wineDbgOutput = reinterpret_cast<PFN_wineDbgOutput>(reinterpret_cast<void*>(GetProcAddress(ntdllModule, "__wine_dbg_output")));
 #endif
 
-        if (!loggingEnabled)
-            return;
-
         if (traceEnabled)
-            print(str::format(logLevelEnvName, " is set to 'trace', writing all log statements, this has severe impact on performance"));
+            print({"{} is set to 'trace', writing all log statements, this has severe impact on performance", std::make_format_args(logLevelEnvName)});
 
         auto logPath = env::getEnvVariable(logPathEnvName);
         if (logPath.empty())
-            return;
+            return {};
 
-        if (*logPath.rbegin() != '/')
+        if (logPath.back() != '/')
             logPath += '/';
 
         auto fullPath = logPath + logFileName;
-        filestream = std::ofstream(fullPath, std::ios::app);
+        std::ofstream filestream(fullPath, std::ios::app);
         filestream << "---------- " << env::getCurrentDateTime() << " ----------" << std::endl;
-        print(str::format(logPathEnvName, " is set to '", logPath, "', appending log statements to ", fullPath));
+        print({"{} is set to '{}', appending log statements to {}", std::make_format_args(logPathEnvName, logPath, fullPath)});
+        return filestream;
+    }
+
+    bool enabled() {
+        return loggingEnabled;
     }
 
     bool tracing() {
         return traceEnabled;
     }
 
-    void write(const Level level, const std::string_view message) {
-        static bool alreadyInitialized = false;
-        static std::ofstream filestream;
-        if (!std::exchange(alreadyInitialized, true))
-            initialize(filestream);
-
-        if (!loggingEnabled)
+    void write(Level level, Message message) {
+        if (!loggingEnabled || (level == TRACE && !traceEnabled))
             return;
 
-        if (level == TRACE && !tracing())
-            return;
+        static std::ofstream filestream = initialize();
+        static auto* const file = filestream.is_open() ? &filestream : nullptr;
 
         LARGE_INTEGER ticks, tickPerSecond;
         QueryPerformanceCounter(&ticks);
@@ -74,19 +94,9 @@ namespace dxvk::log {
         auto seconds = ticks.QuadPart / tickPerSecond.QuadPart;
         auto milliseconds = ((ticks.QuadPart % tickPerSecond.QuadPart) * 1000) / tickPerSecond.QuadPart;
 
-        auto logMessage = str::format(
-            seconds, ".",
-            std::setfill('0'), std::setw(3), milliseconds, ":",
-            std::setfill('0'), std::setw(4), std::hex, ::GetCurrentProcessId(), ":",
-            std::setfill('0'), std::setw(4), std::hex, ::GetCurrentThreadId(), ":",
-            level == INFO ? infoName : traceName,
-            ":" DXVK_NVAPI_TARGET_NAME ":",
-            message);
-
-        print(logMessage);
-        if (filestream) {
-            std::scoped_lock lock(fileStreamMutex);
-            filestream << logMessage << std::endl;
-        }
+        auto pid = ::GetCurrentProcessId();
+        auto tid = ::GetCurrentThreadId();
+        auto levelName = level == INFO ? infoName : traceName;
+        print({"{}.{:03}:{:04x}:{:04x}:{}:" DXVK_NVAPI_TARGET_NAME ":{}", std::make_format_args(seconds, milliseconds, pid, tid, levelName, message)}, file);
     }
 }

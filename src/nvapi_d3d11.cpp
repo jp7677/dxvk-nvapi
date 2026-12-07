@@ -11,7 +11,18 @@ NVAPI_FUNCTION NvAPI_D3D11_CreateDevice(IDXGIAdapter* pAdapter, D3D_DRIVER_TYPE 
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pAdapter), DriverType, Software, log::fmt::flags(Flags), log::fmt::ptr(pFeatureLevels), FeatureLevels, SDKVersion, log::fmt::ptr(ppDevice), log::fmt::ptr(pFeatureLevel), log::fmt::ptr(ppImmediateContext), log::fmt::ptr(pSupportedLevel));
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}",
+            log::fmt::Pointer{pAdapter},
+            static_cast<int>(DriverType),
+            static_cast<const void*>(Software),
+            log::fmt::Flags{Flags},
+            log::fmt::Pointer{pFeatureLevels},
+            FeatureLevels,
+            SDKVersion,
+            log::fmt::Pointer{ppDevice},
+            log::fmt::Pointer{pFeatureLevel},
+            log::fmt::Pointer{ppImmediateContext},
+            log::fmt::Pointer{pSupportedLevel});
 
     if (!pSupportedLevel)
         return InvalidArgument(n);
@@ -28,7 +39,20 @@ NVAPI_FUNCTION NvAPI_D3D11_CreateDeviceAndSwapChain(IDXGIAdapter* pAdapter, D3D_
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pAdapter), DriverType, Software, log::fmt::flags(Flags), log::fmt::ptr(pFeatureLevels), FeatureLevels, SDKVersion, log::fmt::ptr(pSwapChainDesc), log::fmt::ptr(ppSwapChain), log::fmt::ptr(ppDevice), log::fmt::ptr(pFeatureLevel), log::fmt::ptr(ppImmediateContext), log::fmt::ptr(pSupportedLevel));
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}",
+            log::fmt::Pointer{pAdapter},
+            static_cast<int>(DriverType),
+            static_cast<const void*>(Software),
+            log::fmt::Flags{Flags},
+            log::fmt::Pointer{pFeatureLevels},
+            FeatureLevels,
+            SDKVersion,
+            log::fmt::Pointer{pSwapChainDesc},
+            log::fmt::Pointer{ppSwapChain},
+            log::fmt::Pointer{ppDevice},
+            log::fmt::Pointer{pFeatureLevel},
+            log::fmt::Pointer{ppImmediateContext},
+            log::fmt::Pointer{pSupportedLevel});
 
     if (!pSupportedLevel)
         return InvalidArgument(n);
@@ -45,7 +69,7 @@ NVAPI_FUNCTION NvAPI_D3D11_IsNvShaderExtnOpCodeSupported(IUnknown* pDeviceOrCont
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDeviceOrContext), code, log::fmt::ptr(supported));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDeviceOrContext}, log::fmt::ShaderOpcode{code}, log::fmt::Pointer{supported});
 
     if (!pDeviceOrContext || !supported)
         return InvalidArgument(n);
@@ -53,7 +77,7 @@ NVAPI_FUNCTION NvAPI_D3D11_IsNvShaderExtnOpCodeSupported(IUnknown* pDeviceOrCont
     // DXVK does not know any NVIDIA intrinsics backdoors
     *supported = false;
 
-    return Ok(str::format(n, " (", code, "/", fromCode(code), ")"));
+    return Ok(n, "{}", log::fmt::ShaderOpcode{code});
 }
 
 NVAPI_FUNCTION NvAPI_D3D11_SetNvShaderExtnSlot(IUnknown* pDev, NvU32 uavSlot) {
@@ -61,7 +85,7 @@ NVAPI_FUNCTION NvAPI_D3D11_SetNvShaderExtnSlot(IUnknown* pDev, NvU32 uavSlot) {
     thread_local bool alreadyLoggedNoImplementation = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDev), uavSlot);
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDev}, uavSlot);
 
     if (!pDev)
         return InvalidArgument(n);
@@ -73,7 +97,7 @@ NVAPI_FUNCTION NvAPI_D3D11_MultiGPU_GetCaps(PNV_MULTIGPU_CAPS pMultiGPUCaps) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pMultiGPUCaps));
+        log::trace(n, "{}", log::fmt::Pointer{pMultiGPUCaps});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -106,7 +130,7 @@ NVAPI_FUNCTION NvAPI_D3D11_MultiGPU_Init(bool bEnable) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, bEnable);
+        log::trace(n, "{:d}", bEnable);
 
     // Just acknowledge the request since there is nothing to do here
     return Ok(n);
@@ -119,7 +143,7 @@ NVAPI_FUNCTION NvAPI_D3D11_SetDepthBoundsTest(IUnknown* pDeviceOrContext, NvU32 
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDeviceOrContext), bEnable, log::fmt::flt(fMinDepth), log::fmt::flt(fMaxDepth));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Pointer{pDeviceOrContext}, bEnable, log::fmt::Float{fMinDepth}, log::fmt::Float{fMaxDepth});
 
     if (!pDeviceOrContext)
         return InvalidArgument(n);
@@ -145,7 +169,7 @@ NVAPI_FUNCTION NvAPI_D3D11_BeginUAVOverlap(IUnknown* pDeviceOrContext) {
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDeviceOrContext));
+        log::trace(n, "{}", log::fmt::Pointer{pDeviceOrContext});
 
     if (!pDeviceOrContext)
         return InvalidArgument(n);
@@ -171,7 +195,7 @@ NVAPI_FUNCTION NvAPI_D3D11_EndUAVOverlap(IUnknown* pDeviceOrContext) {
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDeviceOrContext));
+        log::trace(n, "{}", log::fmt::Pointer{pDeviceOrContext});
 
     if (!pDeviceOrContext)
         return InvalidArgument(n);
@@ -197,7 +221,7 @@ NVAPI_FUNCTION NvAPI_D3D11_MultiDrawInstancedIndirect(ID3D11DeviceContext* pDevC
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevContext11), drawCount, log::fmt::ptr(pBuffer), alignedByteOffsetForArgs, alignedByteStrideForArgs);
+        log::trace(n, "{}, {}, {}, {}, {}", log::fmt::Pointer{pDevContext11}, drawCount, log::fmt::Pointer{pBuffer}, alignedByteOffsetForArgs, alignedByteStrideForArgs);
 
     if (!pDevContext11 || !pBuffer)
         return InvalidArgument(n);
@@ -223,7 +247,7 @@ NVAPI_FUNCTION NvAPI_D3D11_MultiDrawIndexedInstancedIndirect(ID3D11DeviceContext
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevContext11), drawCount, log::fmt::ptr(pBuffer), alignedByteOffsetForArgs, alignedByteStrideForArgs);
+        log::trace(n, "{}, {}, {}, {}, {}", log::fmt::Pointer{pDevContext11}, drawCount, log::fmt::Pointer{pBuffer}, alignedByteOffsetForArgs, alignedByteStrideForArgs);
 
     if (!pDevContext11 || !pBuffer)
         return InvalidArgument(n);
@@ -249,7 +273,7 @@ NVAPI_FUNCTION NvAPI_D3D11_CreateCubinComputeShader(ID3D11Device* pDevice, const
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pCubin), size, blockX, blockY, blockZ, log::fmt::ptr(phShader));
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pCubin}, size, blockX, blockY, blockZ, log::fmt::Pointer{phShader});
 
     if (!pDevice || !pCubin || !phShader)
         return InvalidArgument(n);
@@ -275,7 +299,7 @@ NVAPI_FUNCTION NvAPI_D3D11_CreateCubinComputeShaderWithName(ID3D11Device* pDevic
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pCubin), size, blockX, blockY, blockZ, log::fmt::ptr(pShaderName), log::fmt::ptr(phShader));
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pCubin}, size, blockX, blockY, blockZ, log::fmt::Pointer{pShaderName}, log::fmt::Pointer{phShader});
 
     if (!pDevice || !pCubin || !pShaderName || !phShader)
         return InvalidArgument(n);
@@ -301,7 +325,18 @@ NVAPI_FUNCTION NvAPI_D3D11_LaunchCubinShader(ID3D11DeviceContext* pDeviceContext
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDeviceContext), log::fmt::hnd(hShader), gridX, gridY, gridZ, log::fmt::ptr(pParams), paramSize, log::fmt::ptr(pReadResources), numReadResources, log::fmt::ptr(pWriteResources), numWriteResources);
+        log::trace(n, "{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}",
+            log::fmt::Pointer{pDeviceContext},
+            log::fmt::Handle{hShader},
+            gridX,
+            gridY,
+            gridZ,
+            log::fmt::Pointer{pParams},
+            paramSize,
+            log::fmt::Pointer{pReadResources},
+            numReadResources,
+            log::fmt::Pointer{pWriteResources},
+            numWriteResources);
 
     if (!pDeviceContext)
         return InvalidArgument(n);
@@ -327,7 +362,7 @@ NVAPI_FUNCTION NvAPI_D3D11_DestroyCubinComputeShader(ID3D11Device* pDevice, NVDX
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::hnd(hShader));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Handle{hShader});
 
     if (!pDevice)
         return InvalidArgument(n);
@@ -350,7 +385,7 @@ NVAPI_FUNCTION NvAPI_D3D11_IsFatbinPTXSupported(ID3D11Device* pDevice, bool* pSu
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pSupported));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pSupported});
 
     if (!pDevice || !pSupported)
         return InvalidArgument(n);
@@ -361,7 +396,7 @@ NVAPI_FUNCTION NvAPI_D3D11_IsFatbinPTXSupported(ID3D11Device* pDevice, bool* pSu
 
     *pSupported = device->IsFatbinPTXSupported();
 
-    return Ok(str::format(n, "(", *pSupported ? "Supported" : "Unsupported", ")"), alreadyLoggedOk);
+    return Ok(n, alreadyLoggedOk, "{}", *pSupported ? "Supported" : "Unsupported");
 }
 
 NVAPI_FUNCTION NvAPI_D3D11_CreateUnorderedAccessView(ID3D11Device* pDevice, ID3D11Resource* pResource, const D3D11_UNORDERED_ACCESS_VIEW_DESC* pDesc, ID3D11UnorderedAccessView** ppUAV, NvU32* pDriverHandle) {
@@ -371,7 +406,7 @@ NVAPI_FUNCTION NvAPI_D3D11_CreateUnorderedAccessView(ID3D11Device* pDevice, ID3D
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pResource), log::fmt::ptr(pDesc), log::fmt::ptr(ppUAV), log::fmt::ptr(pDriverHandle));
+        log::trace(n, "{}, {}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pResource}, log::fmt::Pointer{pDesc}, log::fmt::Pointer{ppUAV}, log::fmt::Pointer{pDriverHandle});
 
     if (!pDevice || !pResource || !pDesc || !ppUAV || !pDriverHandle)
         return InvalidArgument(n);
@@ -397,7 +432,7 @@ NVAPI_FUNCTION NvAPI_D3D11_CreateShaderResourceView(ID3D11Device* pDevice, ID3D1
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pResource), log::fmt::ptr(pDesc), log::fmt::ptr(ppSRV), log::fmt::ptr(pDriverHandle));
+        log::trace(n, "{}, {}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pResource}, log::fmt::Pointer{pDesc}, log::fmt::Pointer{ppSRV}, log::fmt::Pointer{pDriverHandle});
 
     if (!pDevice || !pResource || !pDesc || !ppSRV || !pDriverHandle)
         return InvalidArgument(n);
@@ -422,7 +457,7 @@ NVAPI_FUNCTION NvAPI_D3D11_GetResourceHandle(ID3D11Device* pDevice, ID3D11Resour
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pResource), log::fmt::ptr(phObject));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pResource}, log::fmt::Pointer{phObject});
 
     if (!pDevice || !pResource || !phObject)
         return InvalidArgument(n);
@@ -443,7 +478,7 @@ NVAPI_FUNCTION NvAPI_D3D11_GetResourceGPUVirtualAddress(ID3D11Device* pDevice, c
     thread_local bool alreadyLoggedError = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::hnd(hResource), log::fmt::ptr(pGpuVA));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Handle{hResource}, log::fmt::Pointer{pGpuVA});
 
     if (!pDevice || hResource == NVDX_OBJECT_NONE || !pGpuVA)
         return InvalidArgument(n);
@@ -470,7 +505,7 @@ NVAPI_FUNCTION NvAPI_D3D11_GetResourceGPUVirtualAddressEx(ID3D11Device* pDevice,
     thread_local bool alreadyLoggedError = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pParams});
 
     if (!pDevice || !pParams)
         return InvalidArgument(n);
@@ -502,7 +537,7 @@ NVAPI_FUNCTION NvAPI_D3D11_CreateSamplerState(ID3D11Device* pDevice, const D3D11
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pSamplerDesc), log::fmt::ptr(ppSamplerState), log::fmt::ptr(pDriverHandle));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pSamplerDesc}, log::fmt::Pointer{ppSamplerState}, log::fmt::Pointer{pDriverHandle});
 
     if (!pDevice || !pSamplerDesc || !ppSamplerState || !pDriverHandle)
         return InvalidArgument(n);
@@ -528,7 +563,7 @@ NVAPI_FUNCTION NvAPI_D3D11_GetCudaTextureObject(ID3D11Device* pDevice, NvU32 srv
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), srvDriverHandle, samplerDriverHandle, log::fmt::ptr(pCudaTextureHandle));
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Pointer{pDevice}, srvDriverHandle, samplerDriverHandle, log::fmt::Pointer{pCudaTextureHandle});
 
     if (!pDevice || !pCudaTextureHandle)
         return InvalidArgument(n);

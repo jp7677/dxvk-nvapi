@@ -10,7 +10,7 @@ NVAPI_FUNCTION NvAPI_D3D_RegisterDevice(IUnknown* pDev) {
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDev));
+        log::trace(n, "{}", log::fmt::Pointer{pDev});
 
     // Just acknowledge the request since there is nothing to do here
     return Ok(n);
@@ -21,7 +21,7 @@ NVAPI_FUNCTION NvAPI_D3D_GetObjectHandleForResource(IUnknown* pDevice, IUnknown*
     thread_local bool alreadyLogged = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pResource), log::fmt::ptr(pHandle));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pResource}, log::fmt::Pointer{pHandle});
 
     if (!pResource || !pHandle)
         return InvalidArgument(n);
@@ -37,7 +37,7 @@ NVAPI_FUNCTION NvAPI_D3D_SetResourceHint(IUnknown* pDev, NVDX_ObjectHandle obj, 
     thread_local bool alreadyLogged = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDev), log::fmt::hnd(obj), dwHintCategory, dwHintName, log::fmt::ptr(pdwHintValue));
+        log::trace(n, "{}, {}, {}, {}, {}", log::fmt::Pointer{pDev}, log::fmt::Handle{obj}, static_cast<int>(dwHintCategory), dwHintName, log::fmt::Pointer{pdwHintValue});
 
     return NoImplementation(n, alreadyLogged);
 }
@@ -47,7 +47,7 @@ NVAPI_FUNCTION NvAPI_D3D_BeginResourceRendering(IUnknown* pDeviceOrContext, NVDX
     thread_local bool alreadyLogged = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDeviceOrContext), log::fmt::hnd(obj), log::fmt::flags(Flags));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDeviceOrContext}, log::fmt::Handle{obj}, log::fmt::Flags{Flags});
 
     // Synchronisation hints for SLI...
     return Ok(n, alreadyLogged);
@@ -58,7 +58,7 @@ NVAPI_FUNCTION NvAPI_D3D_EndResourceRendering(IUnknown* pDeviceOrContext, NVDX_O
     thread_local bool alreadyLogged = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDeviceOrContext), log::fmt::hnd(obj), log::fmt::flags(Flags));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDeviceOrContext}, log::fmt::Handle{obj}, log::fmt::Flags{Flags});
 
     return Ok(n, alreadyLogged);
 }
@@ -69,7 +69,7 @@ NVAPI_FUNCTION NvAPI_D3D_GetCurrentSLIState(IUnknown* pDevice, NV_GET_CURRENT_SL
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pSliState));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pSliState});
 
     if (!pDevice || !pSliState)
         return InvalidArgument(n);
@@ -118,7 +118,7 @@ NVAPI_FUNCTION NvAPI_D3D_ImplicitSLIControl(IMPLICIT_SLI_CONTROL implicitSLICont
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, implicitSLIControl);
+        log::trace(n, "{}", static_cast<int>(implicitSLIControl));
 
     if (implicitSLIControl == ENABLE_IMPLICIT_SLI)
         return Error(n); // No SLI with this implementation
@@ -131,7 +131,7 @@ NVAPI_FUNCTION NvAPI_D3D1x_GetGraphicsCapabilities(IUnknown* pDevice, NvU32 stru
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), structVersion, log::fmt::ptr(pGraphicsCaps));
+        log::trace(n, "{}, {}, {}", log::fmt::Pointer{pDevice}, structVersion, log::fmt::Pointer{pGraphicsCaps});
 
     if (!pGraphicsCaps)
         return InvalidArgument(n);
@@ -161,7 +161,7 @@ NVAPI_FUNCTION NvAPI_D3D1x_Present(IUnknown* pDevice, IDXGISwapChain* pSwapChain
     thread_local bool alreadyLoggedOk = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pSwapChain), SyncInterval, Flags);
+        log::trace(n, "{}, {}, {}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pSwapChain}, SyncInterval, Flags);
 
     if (!pSwapChain)
         return InvalidArgument(n);
@@ -186,7 +186,7 @@ NVAPI_FUNCTION NvAPI_D3D_Sleep(IUnknown* pDevice) {
     thread_local bool alreadyLoggedError = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice));
+        log::trace(n, "{}", log::fmt::Pointer{pDevice});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -218,7 +218,7 @@ NVAPI_FUNCTION NvAPI_D3D_SetSleepMode(IUnknown* pDevice, NV_SET_SLEEP_MODE_PARAM
     thread_local bool alreadyLoggedError = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pSetSleepModeParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pSetSleepModeParams});
 
     static bool lastLowLatencyMode = false;
     static uint32_t lastMinimumIntervalUs = UINT32_MAX;
@@ -244,7 +244,10 @@ NVAPI_FUNCTION NvAPI_D3D_SetSleepMode(IUnknown* pDevice, NV_SET_SLEEP_MODE_PARAM
             if (lastLowLatencyMode != pSetSleepModeParams->bLowLatencyMode || lastMinimumIntervalUs != pSetSleepModeParams->minimumIntervalUs) {
                 lastLowLatencyMode = pSetSleepModeParams->bLowLatencyMode;
                 lastMinimumIntervalUs = pSetSleepModeParams->minimumIntervalUs;
-                return Ok(str::format(n, " (", pSetSleepModeParams->bLowLatencyMode ? (str::format("Enabled/", pSetSleepModeParams->minimumIntervalUs, "us")) : "Disabled", ")"));
+                if (pSetSleepModeParams->bLowLatencyMode)
+                    return Ok(n, "Enabled/{}us", pSetSleepModeParams->minimumIntervalUs);
+
+                return Ok(n, "Disabled");
             }
             return Ok(n, alreadyLoggedOk);
         case E_NOTIMPL:
@@ -260,7 +263,7 @@ NVAPI_FUNCTION NvAPI_D3D_GetSleepStatus(IUnknown* pDevice, NV_GET_SLEEP_STATUS_P
     thread_local bool alreadyLoggedNoImplementation = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDevice), log::fmt::ptr(pGetSleepStatusParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDevice}, log::fmt::Pointer{pGetSleepStatusParams});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -290,7 +293,7 @@ NVAPI_FUNCTION NvAPI_D3D_GetLatency(IUnknown* pDev, NV_LATENCY_RESULT_PARAMS* pG
     thread_local bool alreadyLoggedError = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDev), log::fmt::ptr(pGetLatencyParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDev}, log::fmt::Pointer{pGetLatencyParams});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -326,7 +329,7 @@ NVAPI_FUNCTION NvAPI_D3D_SetLatencyMarker(IUnknown* pDev, NV_LATENCY_MARKER_PARA
     thread_local bool alreadyLoggedMarkerTypeNotSupported = false;
 
     if (log::tracing())
-        log::trace(n, log::fmt::ptr(pDev), log::fmt::nv_latency_marker_params(pSetLatencyMarkerParams));
+        log::trace(n, "{}, {}", log::fmt::Pointer{pDev}, log::fmt::Params{pSetLatencyMarkerParams});
 
     if (!nvapiAdapterRegistry)
         return ApiNotInitialized(n);
@@ -348,7 +351,7 @@ NVAPI_FUNCTION NvAPI_D3D_SetLatencyMarker(IUnknown* pDev, NV_LATENCY_MARKER_PARA
     if (!markerType.has_value()) {
         // Silently drop unsupported marker types
         if (!std::exchange(alreadyLoggedMarkerTypeNotSupported, true))
-            log::info(str::format("Not supported NV_LATENCY_MARKER_TYPE: ", pSetLatencyMarkerParams->markerType));
+            log::info("Not supported NV_LATENCY_MARKER_TYPE: {}", pSetLatencyMarkerParams->markerType);
 
         return Ok(n, alreadyLoggedOk);
     }

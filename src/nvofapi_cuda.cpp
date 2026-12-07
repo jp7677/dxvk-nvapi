@@ -8,7 +8,7 @@ NVOFAPI_FUNCTION NvOFAPICreateInstanceCuda(uint32_t apiVer, void* functionList) 
     static constexpr auto n = FUNC;
 
     if (log::tracing())
-        log::trace(n, apiVer, log::fmt::ptr(functionList));
+        log::trace(n, "{}, {}", apiVer, log::fmt::Pointer{functionList});
 
     return OFNotAvailable(n);
 }

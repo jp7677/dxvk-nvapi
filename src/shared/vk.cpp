@@ -10,7 +10,7 @@ namespace dxvk {
         m_dxgiVkInteropFactory->GetVulkanInstance(&vkInstance, &m_vkGetInstanceProcAddr);
 
         if (vkInstance && m_vkGetInstanceProcAddr) {
-            log::info(str::format("Successfully acquired Vulkan vkGetInstanceProcAddr @ 0x", std::hex, reinterpret_cast<uintptr_t>(m_vkGetInstanceProcAddr)));
+            log::info("Successfully acquired Vulkan vkGetInstanceProcAddr @ 0x{:x}", reinterpret_cast<uintptr_t>(m_vkGetInstanceProcAddr));
 
             m_vkGetDeviceProcAddr = GetInstanceProcAddress<PFN_vkGetDeviceProcAddr>(vkInstance, "vkGetDeviceProcAddr");
         }

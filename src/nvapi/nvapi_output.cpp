@@ -15,7 +15,7 @@ namespace dxvk {
         dxgiOutput->GetDesc(&desc); // TODO: Check return code
 
         m_deviceName = str::fromws(desc.DeviceName);
-        log::info(str::format("NvAPI Output: ", m_deviceName));
+        log::info("NvAPI Output: {}", m_deviceName);
 
         m_displayMode.Top = desc.DesktopCoordinates.top;
         m_displayMode.Left = desc.DesktopCoordinates.left;
