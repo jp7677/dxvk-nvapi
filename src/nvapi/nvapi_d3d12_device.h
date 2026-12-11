@@ -18,6 +18,12 @@ namespace dxvk {
         // Prevent default construction semantics.
         NvapiD3d12Device() = delete;
 
+        struct NvShaderExtnSlotSpace {
+            LONGLONG timestamp;
+            UINT32 uavSlot;
+            UINT32 uavSpace;
+        };
+
         [[nodiscard]] HRESULT CreateCubinComputeShaderWithName(const void* cubinData, NvU32 cubinSize, NvU32 blockX, NvU32 blockY, NvU32 blockZ, const char* shaderName, NVDX_ObjectHandle* pShader);
         [[nodiscard]] HRESULT CreateCubinComputeShaderEx(const void* cubinData, NvU32 cubinSize, NvU32 blockX, NvU32 blockY, NvU32 blockZ, NvU32 smemSize, const char* shaderName, NVDX_ObjectHandle* pShader);
         [[nodiscard]] HRESULT DestroyCubinComputeShader(NVDX_ObjectHandle shader);
@@ -32,7 +38,8 @@ namespace dxvk {
         [[nodiscard]] HRESULT GetCudaIndependentDescriptorObject(D3D12_GET_CUDA_INDEPENDENT_DESCRIPTOR_OBJECT_PARAMS* params) const;
 
         [[nodiscard]] bool IsNvShaderExtnOpCodeSupported(UINT32 opCode) const;
-        [[nodiscard]] HRESULT SetNvShaderExtnSlotSpace(UINT32 uavSlot, UINT32 uavSpace, bool localThread) const;
+        [[nodiscard]] HRESULT SetNvShaderExtnSlotSpace(UINT32 uavSlot, UINT32 uavSpace, bool localThread);
+        [[nodiscard]] NvShaderExtnSlotSpace GetThreadLocalNvShaderExtnSlotSpace() const;
 
         [[nodiscard]] static bool IsOpacityMicromapSupported(ID3D12Device* device);
         [[nodiscard]] bool IsOpacityMicromapSupported() const;
