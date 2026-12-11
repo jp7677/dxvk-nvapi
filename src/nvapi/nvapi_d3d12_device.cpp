@@ -11,6 +11,8 @@ namespace dxvk {
 
     std::optional<bool> NvapiD3d12Device::m_cubin64bitSupportAvailable;
 
+    thread_local std::map<ID3D12DeviceExt5*, NvapiD3d12Device::NvShaderExtnSlotSpace> m_shaderExtnSlotSpaces;
+
     void NvapiD3d12Device::Reset() {
         std::scoped_lock lock{m_mutex, m_cubinSmemMutex};
         LARGE_INTEGER count;
@@ -18,6 +20,7 @@ namespace dxvk {
         m_resetTimestamp.store(count.QuadPart, std::memory_order_release);
         m_cubinSmemMap.clear();
         m_cubin64bitSupportAvailable.reset();
+        m_shaderExtnSlotSpaces.clear();
     }
 
     bool NvapiD3d12Device::Cubin64bitSupportAvailable(NvapiResourceFactory* factory, NvapiAdapterRegistry* registry) {
@@ -90,6 +93,9 @@ namespace dxvk {
 
     NvapiD3d12Device::NvapiD3d12Device(ID3D12DeviceExt* vkd3dDevice)
         : m_vkd3dDevice(static_cast<ID3D12DeviceExt5*>(vkd3dDevice)) { // NOLINT(*-pro-type-static-cast-downcast)
+        static_assert(std::is_trivially_destructible<NvapiD3d12Device>{},
+            "Instances of this class are put into D3D private object store and cannot have a nontrivial destructor.");
+
         if (!vkd3dDevice)
             return;
 
@@ -204,11 +210,24 @@ namespace dxvk {
         return m_supportsNvShaderExtn && m_vkd3dDevice->IsNvShaderExtnOpCodeSupported(opCode);
     }
 
-    HRESULT NvapiD3d12Device::SetNvShaderExtnSlotSpace(UINT32 uavSlot, UINT32 uavSpace, bool localThread) const {
+    HRESULT NvapiD3d12Device::SetNvShaderExtnSlotSpace(UINT32 uavSlot, UINT32 uavSpace, bool localThread) {
         if (!m_supportsNvShaderExtn)
             return E_NOTIMPL;
 
+        if (localThread) {
+            LARGE_INTEGER count;
+            QueryPerformanceCounter(&count);
+            m_shaderExtnSlotSpaces.insert_or_assign(m_vkd3dDevice, NvShaderExtnSlotSpace{.timestamp = count.QuadPart, .uavSlot = uavSlot, .uavSpace = uavSpace});
+        }
+
         return m_vkd3dDevice->SetNvShaderExtnSlotSpace(uavSlot, uavSpace, localThread);
+    }
+
+    NvapiD3d12Device::NvShaderExtnSlotSpace NvapiD3d12Device::GetThreadLocalNvShaderExtnSlotSpace() const {
+        auto it = m_shaderExtnSlotSpaces.find(m_vkd3dDevice);
+        return it != m_shaderExtnSlotSpaces.end() && it->second.timestamp > m_creationTimestamp && it->second.timestamp > m_resetTimestamp.load(std::memory_order_acquire)
+            ? it->second
+            : NvShaderExtnSlotSpace{.timestamp = 0, .uavSlot = 0xffffffff, .uavSpace = 0};
     }
 
     bool NvapiD3d12Device::SetCreatePipelineStateFlagsNVAPI(D3D12_VK_EXT_PIPELINE_CREATION_STATE_FLAG pipeline_state_flags) {

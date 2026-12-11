@@ -48,6 +48,9 @@ namespace dxvk {
 
     NvapiD3d12GraphicsCommandList::NvapiD3d12GraphicsCommandList(ID3D12GraphicsCommandListExt* vkd3dCommandList)
         : m_vkd3dGraphicsCommandList(static_cast<ID3D12GraphicsCommandListExt2*>(vkd3dCommandList)) { // NOLINT(*-pro-type-static-cast-downcast)
+        static_assert(std::is_trivially_destructible<NvapiD3d12GraphicsCommandList>{},
+            "Instances of this class are put into D3D private object store and cannot have a nontrivial destructor.");
+
         if (!vkd3dCommandList)
             return;
 

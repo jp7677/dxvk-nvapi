@@ -400,48 +400,46 @@ TEST_CASE("Sysinfo methods succeed against local system", "[system]") {
         }
 
         if (nvAPI_GPU_GetAllClockFrequencies) {
-            NV_GPU_CLOCK_FREQUENCIES frequencies{};
-            frequencies.version = NV_GPU_CLOCK_FREQUENCIES_VER;
-            frequencies.ClockType = NV_GPU_CLOCK_FREQUENCIES_CURRENT_FREQ;
-            result = nvAPI_GPU_GetAllClockFrequencies(handle, &frequencies);
+            NV_GPU_CLOCK_FREQUENCIES currentFrequencies{};
+            currentFrequencies.version = NV_GPU_CLOCK_FREQUENCIES_VER;
+            currentFrequencies.ClockType = NV_GPU_CLOCK_FREQUENCIES_CURRENT_FREQ;
+            result = nvAPI_GPU_GetAllClockFrequencies(handle, &currentFrequencies);
 
-            std::cout << "    Current graphics clock:     ";
-            if (result == NVAPI_OK && frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].bIsPresent)
-                std::cout << std::dec << frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].frequency / 1000 << "MHz" << std::endl;
+            NV_GPU_CLOCK_FREQUENCIES boostFrequencies{};
+            boostFrequencies.version = NV_GPU_CLOCK_FREQUENCIES_VER;
+            boostFrequencies.ClockType = NV_GPU_CLOCK_FREQUENCIES_BOOST_CLOCK;
+            result = nvAPI_GPU_GetAllClockFrequencies(handle, &boostFrequencies);
+
+            std::cout << "    Curr/boost graphics clock:  ";
+            if (result == NVAPI_OK && currentFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].bIsPresent)
+                std::cout << std::dec << currentFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].frequency / 1000 << "MHz / ";
+            else
+                std::cout << "N/A / ";
+
+            if (result == NVAPI_OK && boostFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].bIsPresent)
+                std::cout << std::dec << boostFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].frequency / 1000 << "MHz" << std::endl;
             else
                 std::cout << "N/A" << std::endl;
 
-            std::cout << "    Current memory clock:       ";
-            if (result == NVAPI_OK && frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_MEMORY].bIsPresent)
-                std::cout << std::dec << frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_MEMORY].frequency / 1000 << "MHz" << std::endl;
+            std::cout << "    Curr/boost memory clock:    ";
+            if (result == NVAPI_OK && currentFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_MEMORY].bIsPresent)
+                std::cout << std::dec << currentFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_MEMORY].frequency / 1000 << "MHz / ";
+            else
+                std::cout << "N/A / ";
+
+            if (result == NVAPI_OK && boostFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_MEMORY].bIsPresent)
+                std::cout << std::dec << boostFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_MEMORY].frequency / 1000 << "MHz" << std::endl;
             else
                 std::cout << "N/A" << std::endl;
 
-            std::cout << "    Current video clock:        ";
-            if (result == NVAPI_OK && frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_VIDEO].bIsPresent)
-                std::cout << std::dec << frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_VIDEO].frequency / 1000 << "MHz" << std::endl;
+            std::cout << "    Curr/boost video clock:     ";
+            if (result == NVAPI_OK && currentFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_VIDEO].bIsPresent)
+                std::cout << std::dec << currentFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_VIDEO].frequency / 1000 << "MHz / ";
             else
-                std::cout << "N/A" << std::endl;
+                std::cout << "N/A / ";
 
-            frequencies.version = NV_GPU_CLOCK_FREQUENCIES_VER;
-            frequencies.ClockType = NV_GPU_CLOCK_FREQUENCIES_BOOST_CLOCK;
-            result = nvAPI_GPU_GetAllClockFrequencies(handle, &frequencies);
-
-            std::cout << "    Boost graphics clock:     ";
-            if (result == NVAPI_OK && frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].bIsPresent)
-                std::cout << std::dec << frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_GRAPHICS].frequency / 1000 << "MHz" << std::endl;
-            else
-                std::cout << "N/A" << std::endl;
-
-            std::cout << "    Boost memory clock:       ";
-            if (result == NVAPI_OK && frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_MEMORY].bIsPresent)
-                std::cout << std::dec << frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_MEMORY].frequency / 1000 << "MHz" << std::endl;
-            else
-                std::cout << "N/A" << std::endl;
-
-            std::cout << "    Boost video clock:        ";
-            if (result == NVAPI_OK && frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_VIDEO].bIsPresent)
-                std::cout << std::dec << frequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_VIDEO].frequency / 1000 << "MHz" << std::endl;
+            if (result == NVAPI_OK && boostFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_VIDEO].bIsPresent)
+                std::cout << std::dec << boostFrequencies.domain[NVAPI_GPU_PUBLIC_CLOCK_VIDEO].frequency / 1000 << "MHz" << std::endl;
             else
                 std::cout << "N/A" << std::endl;
         }
