@@ -511,6 +511,130 @@ TEST_CASE("D3D12 methods succeed", "[.d3d12]") {
         }
     }
 
+    SECTION("CreateComputePipelineState succeeds") {
+        // See https://developer.nvidia.com/unlocking-gpu-intrinsics-hlsl how to use NvAPI_D3D12_CreateGraphicsPipelineState
+
+        SECTION("CreateComputePipelineState without extensions returns OK") {
+            auto desc = D3D12_COMPUTE_PIPELINE_STATE_DESC{};
+            ID3D12PipelineState* pipelineState = nullptr;
+
+            REQUIRE_CALL(device, CreateComputePipelineState(&desc, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(&pipelineState)))
+                .RETURN(S_OK);
+
+            REQUIRE(NvAPI_D3D12_CreateComputePipelineState(&device, &desc, 0, nullptr, &pipelineState) == NVAPI_OK);
+        }
+
+        SECTION("CreateComputePipelineState for other than SetShaderExtensionSlotAndSpace returns not-supported") {
+            FORBID_CALL(device, CreateGraphicsPipelineState(_, _, _));
+
+            auto desc = D3D12_COMPUTE_PIPELINE_STATE_DESC{};
+            NVAPI_D3D12_PSO_RASTERIZER_STATE_DESC extensionDesc;
+            extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1;
+            extensionDesc.psoExtension = NV_PSO_RASTER_EXTENSION;
+            extensionDesc.version = NV_RASTERIZER_PSO_EXTENSION_DESC_VER_2;
+            const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
+            ID3D12PipelineState* pipelineState = nullptr;
+            REQUIRE(NvAPI_D3D12_CreateComputePipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_NOT_SUPPORTED);
+        }
+
+        SECTION("CreateComputePipelineState for SetShaderExtensionSlotAndSpace resets to default slot/space and returns OK") {
+            auto desc = D3D12_COMPUTE_PIPELINE_STATE_DESC{};
+            NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC extensionDesc{};
+            extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1;
+            extensionDesc.psoExtension = NV_PSO_SET_SHADER_EXTNENSION_SLOT_AND_SPACE;
+            extensionDesc.version = NV_SET_SHADER_EXTENSION_SLOT_DESC_VER_1;
+            extensionDesc.uavSlot = 5;
+            extensionDesc.registerSpace = 2;
+            const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
+            ID3D12PipelineState* pipelineState = nullptr;
+
+            sequence seq1, seq2, seq3;
+            REQUIRE_CALL(device, SetNvShaderExtnSlotSpace(5U, 2U, true))
+                .IN_SEQUENCE(seq1)
+                .RETURN(S_OK);
+            REQUIRE_CALL(device, CreateComputePipelineState(&desc, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(&pipelineState)))
+                .IN_SEQUENCE(seq2)
+                .RETURN(S_OK);
+            REQUIRE_CALL(device, SetNvShaderExtnSlotSpace(0xffffffffU, 0U, true))
+                .IN_SEQUENCE(seq3)
+                .RETURN(S_OK);
+
+            REQUIRE(NvAPI_D3D12_CreateComputePipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_OK);
+        }
+
+        SECTION("CreateComputePipelineState for SetShaderExtensionSlotAndSpace resets to previous slot/space and returns OK") {
+            auto desc = D3D12_COMPUTE_PIPELINE_STATE_DESC{};
+            NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC extensionDesc{};
+            extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1;
+            extensionDesc.psoExtension = NV_PSO_SET_SHADER_EXTNENSION_SLOT_AND_SPACE;
+            extensionDesc.version = NV_SET_SHADER_EXTENSION_SLOT_DESC_VER_1;
+            extensionDesc.uavSlot = 5;
+            extensionDesc.registerSpace = 3;
+            const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
+            ID3D12PipelineState* pipelineState = nullptr;
+
+            sequence seq1, seq2, seq3, seq4, seq5;
+            REQUIRE_CALL(device, SetNvShaderExtnSlotSpace(1U, 2U, true))
+                .IN_SEQUENCE(seq1)
+                .RETURN(S_OK);
+            REQUIRE_CALL(device, SetNvShaderExtnSlotSpace(3U, 4U, true))
+                .IN_SEQUENCE(seq2)
+                .RETURN(S_OK);
+            REQUIRE_CALL(device, SetNvShaderExtnSlotSpace(5U, 3U, true))
+                .IN_SEQUENCE(seq3)
+                .RETURN(S_OK);
+            REQUIRE_CALL(device, CreateComputePipelineState(&desc, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(&pipelineState)))
+                .IN_SEQUENCE(seq4)
+                .RETURN(S_OK);
+            REQUIRE_CALL(device, SetNvShaderExtnSlotSpace(3U, 4U, true))
+                .IN_SEQUENCE(seq5)
+                .RETURN(S_OK);
+
+            REQUIRE(NvAPI_D3D12_SetNvShaderExtnSlotSpaceLocalThread(static_cast<IUnknown*>(static_cast<ID3D12Device*>(&device)), 1, 2) == NVAPI_OK);
+            REQUIRE(NvAPI_D3D12_SetNvShaderExtnSlotSpaceLocalThread(static_cast<IUnknown*>(static_cast<ID3D12Device*>(&device)), 3, 4) == NVAPI_OK);
+            REQUIRE(NvAPI_D3D12_CreateComputePipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_OK);
+        }
+
+        SECTION("CreateComputePipelineState with unknown struct version returns incompatible-struct-version") {
+            auto desc = D3D12_COMPUTE_PIPELINE_STATE_DESC{};
+            NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC extensionDesc{};
+            extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1;
+            extensionDesc.psoExtension = NV_PSO_SET_SHADER_EXTNENSION_SLOT_AND_SPACE;
+            extensionDesc.version = NV_SET_SHADER_EXTENSION_SLOT_DESC_VER_1 + 1;
+            const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
+            ID3D12PipelineState* pipelineState = nullptr;
+            REQUIRE(NvAPI_D3D12_CreateComputePipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_INCOMPATIBLE_STRUCT_VERSION);
+        }
+
+        SECTION("CreateComputePipelineState with unknown base struct version returns incompatible-struct-version") {
+            auto desc = D3D12_COMPUTE_PIPELINE_STATE_DESC{};
+            NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC extensionDesc{};
+            extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER_1 + 1;
+            extensionDesc.psoExtension = NV_PSO_SET_SHADER_EXTNENSION_SLOT_AND_SPACE;
+            extensionDesc.version = NV_SET_SHADER_EXTENSION_SLOT_DESC_VER_1;
+            const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
+            ID3D12PipelineState* pipelineState = nullptr;
+            REQUIRE(NvAPI_D3D12_CreateComputePipelineState(&device, &desc, 1, extensions, &pipelineState) == NVAPI_INCOMPATIBLE_STRUCT_VERSION);
+        }
+
+        SECTION("CreateComputePipelineState with current struct version returns not incompatible-struct-version") {
+            // This test should fail when a header update provides a newer not yet implemented struct version
+            ALLOW_CALL(device, SetNvShaderExtnSlotSpace(_, _, _))
+                .RETURN(S_OK);
+            ALLOW_CALL(device, CreateComputePipelineState(_, _, _))
+                .RETURN(S_OK);
+
+            auto desc = D3D12_COMPUTE_PIPELINE_STATE_DESC{};
+            NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC extensionDesc{};
+            extensionDesc.baseVersion = NV_PSO_EXTENSION_DESC_VER;
+            extensionDesc.psoExtension = NV_PSO_SET_SHADER_EXTNENSION_SLOT_AND_SPACE;
+            extensionDesc.version = NV_SET_SHADER_EXTENSION_SLOT_DESC_VER;
+            const NVAPI_D3D12_PSO_EXTENSION_DESC* extensions[] = {&extensionDesc};
+            ID3D12PipelineState* pipelineState = nullptr;
+            REQUIRE(NvAPI_D3D12_CreateComputePipelineState(&device, &desc, 1, extensions, &pipelineState) != NVAPI_INCOMPATIBLE_STRUCT_VERSION);
+        }
+    }
+
     SECTION("SetDepthBoundsTestValues returns OK") {
         auto min = 0.4f;
         auto max = 0.7f;
