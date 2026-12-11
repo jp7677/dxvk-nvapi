@@ -518,31 +518,57 @@ NVAPI_FUNCTION NvAPI_D3D12_IsFatbinPTXSupported(ID3D12Device* pDevice, bool* isS
     return Ok(str::format(n, "(", *isSupported ? "Supported" : "Unsupported", ")"), alreadyLoggedOk);
 }
 
-inline static NvAPI_Status CreateGraphicsPipelineState(ID3D12Device* device, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pipelineStateDescription, NvU32 numberOfExtensions, const NVAPI_D3D12_PSO_EXTENSION_DESC** extensions, ID3D12PipelineState** pipelineState) {
-    if (numberOfExtensions == 0) {
-        return SUCCEEDED(device->CreateGraphicsPipelineState(pipelineStateDescription, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(pipelineState)))
-            ? NVAPI_OK
-            : NVAPI_ERROR;
-    }
-
-    if (!extensions)
+inline static NvAPI_Status CreateGraphicsPipelineState(ID3D12Device* d3d12Device, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pipelineStateDescription, NvU32 numberOfExtensions, const NVAPI_D3D12_PSO_EXTENSION_DESC** extensions, ID3D12PipelineState** pipelineState) {
+    if (numberOfExtensions != 0 && !extensions)
         return NVAPI_INVALID_ARGUMENT;
 
-    if (numberOfExtensions == 1 && extensions[0]->psoExtension == NV_PSO_ENABLE_DEPTH_BOUND_TEST_EXTENSION) {
-        if (extensions[0]->baseVersion != NV_PSO_EXTENSION_DESC_VER_1)
+    auto device = NvapiD3d12Device::GetOrCreate(d3d12Device);
+    if (!device)
+        return NVAPI_INVALID_ARGUMENT;
+
+    NvapiD3d12Device::NvShaderExtnSlotSpace previous{};
+
+    for (auto i = 0U; i < numberOfExtensions; i++) {
+        if (extensions[i]->baseVersion != NV_PSO_EXTENSION_DESC_VER_1)
             return NVAPI_INCOMPATIBLE_STRUCT_VERSION;
 
-        auto extension = reinterpret_cast<const NVAPI_D3D12_PSO_ENABLE_DEPTH_BOUND_TEST_DESC*>(extensions[0]);
-
-        if (extension->version != NV_ENABLE_DEPTH_BOUND_TEST_PSO_EXTENSION_DESC_VER_1)
-            return NVAPI_INCOMPATIBLE_STRUCT_VERSION;
-
-        return SUCCEEDED(device->CreateGraphicsPipelineState(pipelineStateDescription, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(pipelineState)))
-            ? NVAPI_OK
-            : NVAPI_ERROR;
+        if (extensions[i]->psoExtension == NV_PSO_ENABLE_DEPTH_BOUND_TEST_EXTENSION) {
+            auto extension = reinterpret_cast<const NVAPI_D3D12_PSO_ENABLE_DEPTH_BOUND_TEST_DESC*>(extensions[i]);
+            if (extension->version != NV_ENABLE_DEPTH_BOUND_TEST_PSO_EXTENSION_DESC_VER_1)
+                return NVAPI_INCOMPATIBLE_STRUCT_VERSION;
+        } else if (extensions[i]->psoExtension == NV_PSO_SET_SHADER_EXTENSION_SLOT_AND_SPACE) {
+            auto extension = reinterpret_cast<const NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC*>(extensions[i]);
+            if (extension->version != NV_SET_SHADER_EXTENSION_SLOT_DESC_VER_1)
+                return NVAPI_INCOMPATIBLE_STRUCT_VERSION;
+        } else {
+            return NVAPI_NOT_SUPPORTED;
+        }
     }
 
-    return NVAPI_NOT_SUPPORTED;
+    for (auto i = 0U; i < numberOfExtensions; i++) {
+        if (extensions[i]->psoExtension == NV_PSO_SET_SHADER_EXTENSION_SLOT_AND_SPACE) {
+            auto extension = reinterpret_cast<const NVAPI_D3D12_PSO_SET_SHADER_EXTENSION_SLOT_DESC*>(extensions[i]);
+            if (!env::isD3d12NvShaderExtnEnabled())
+                return NVAPI_NO_IMPLEMENTATION;
+
+            previous = device->GetThreadLocalNvShaderExtnSlotSpace();
+
+            if (FAILED(device->SetNvShaderExtnSlotSpace(extension->uavSlot, extension->registerSpace, true)))
+                return NVAPI_ERROR;
+        }
+    }
+
+    if (FAILED(d3d12Device->CreateGraphicsPipelineState(pipelineStateDescription, __uuidof(ID3D12PipelineState), reinterpret_cast<void**>(pipelineState))))
+        return NVAPI_ERROR;
+
+    for (auto i = 0U; i < numberOfExtensions; i++) {
+        if (extensions[i]->psoExtension == NV_PSO_SET_SHADER_EXTENSION_SLOT_AND_SPACE) {
+            if (FAILED(device->SetNvShaderExtnSlotSpace(previous.uavSlot, previous.uavSpace, true)))
+                return NVAPI_ERROR;
+        }
+    }
+
+    return NVAPI_OK;
 }
 
 NVAPI_FUNCTION NvAPI_D3D12_CreateGraphicsPipelineState(ID3D12Device* pDevice, const D3D12_GRAPHICS_PIPELINE_STATE_DESC* pPSODesc, NvU32 numExtensions, const NVAPI_D3D12_PSO_EXTENSION_DESC** ppExtensions, ID3D12PipelineState** ppPSO) {
