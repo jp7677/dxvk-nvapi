@@ -95,7 +95,7 @@ NVOFAPI_FUNCTION UnregisterResourceVk(NV_OF_UNREGISTER_RESOURCE_PARAMS_VK* regis
 
     auto nvRes = reinterpret_cast<NvOFImage*>(registerParams->hOFGpuBuffer);
     delete nvRes;
-    return ErrorGeneric(n);
+    return Success(n);
 }
 
 NVOFAPI_FUNCTION ExecuteVk(NvOFHandle hOf, const NV_OF_EXECUTE_INPUT_PARAMS_VK* executeInParams, NV_OF_EXECUTE_OUTPUT_PARAMS_VK* executeOutParams) {
