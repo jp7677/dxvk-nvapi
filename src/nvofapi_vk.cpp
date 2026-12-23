@@ -64,7 +64,15 @@ NVOFAPI_FUNCTION GetSurfaceFormatCountVk(NvOFHandle hOf, const NV_OF_BUFFER_USAG
     if (log::tracing())
         log::trace(n, log::fmt::hnd(hOf), bufferUsage, ofMode, log::fmt::ptr(pCount));
 
-    return ErrorGeneric(n);
+    auto nvOF = reinterpret_cast<NvOFInstanceVk*>(hOf);
+
+    if (!nvOF || !pCount)
+        return InvalidPtr(n);
+
+    if (!nvOF->GetSurfaceFormatCount(bufferUsage, ofMode, pCount))
+        return ErrorGeneric(n);
+
+    return Success(n);
 }
 
 NVOFAPI_FUNCTION GetSurfaceFormatVk(NvOFHandle hOf, const NV_OF_BUFFER_USAGE bufferUsage, const NV_OF_MODE ofMode, VkFormat* const pFormat) {
@@ -73,7 +81,15 @@ NVOFAPI_FUNCTION GetSurfaceFormatVk(NvOFHandle hOf, const NV_OF_BUFFER_USAGE buf
     if (log::tracing())
         log::trace(n, log::fmt::hnd(hOf), bufferUsage, ofMode, log::fmt::ptr(pFormat));
 
-    return ErrorGeneric(n);
+    auto nvOF = reinterpret_cast<NvOFInstanceVk*>(hOf);
+
+    if (!nvOF || !pFormat)
+        return InvalidPtr(n);
+
+    if (!nvOF->GetSurfaceFormat(bufferUsage, ofMode, pFormat))
+        return ErrorGeneric(n);
+
+    return Success(n);
 }
 
 NVOFAPI_FUNCTION RegisterResourceVk(NvOFHandle hOf, NV_OF_REGISTER_RESOURCE_PARAMS_VK* registerParams) {
@@ -107,10 +123,10 @@ NVOFAPI_FUNCTION ExecuteVk(NvOFHandle hOf, const NV_OF_EXECUTE_INPUT_PARAMS_VK* 
 
     auto nvOF = reinterpret_cast<NvOFInstanceVk*>(hOf);
 
-    if (nvOF->Execute(executeInParams, executeOutParams))
-        return Success(n, alreadyLoggedOk);
+    if (!nvOF->Execute(executeInParams, executeOutParams))
+        return ErrorGeneric(n);
 
-    return ErrorGeneric(n);
+    return Success(n, alreadyLoggedOk);
 }
 
 NVOFAPI_CREATE_INSTANCE NvOFAPICreateInstanceVk(uint32_t apiVer, NV_OF_VK_API_FUNCTION_LIST* functionList) {

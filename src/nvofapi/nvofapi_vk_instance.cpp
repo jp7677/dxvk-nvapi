@@ -26,6 +26,23 @@
 
 namespace dxvk {
 
+    static VkOpticalFlowUsageFlagsNV ToVkOpticalFlowUsage(NV_OF_BUFFER_USAGE bufferUsage) {
+        switch (bufferUsage) {
+            case NV_OF_BUFFER_USAGE_INPUT:
+                return VK_OPTICAL_FLOW_USAGE_INPUT_BIT_NV;
+            case NV_OF_BUFFER_USAGE_OUTPUT:
+                return VK_OPTICAL_FLOW_USAGE_OUTPUT_BIT_NV;
+            case NV_OF_BUFFER_USAGE_HINT:
+                return VK_OPTICAL_FLOW_USAGE_HINT_BIT_NV;
+            case NV_OF_BUFFER_USAGE_COST:
+                return VK_OPTICAL_FLOW_USAGE_COST_BIT_NV;
+            case NV_OF_BUFFER_USAGE_GLOBAL_FLOW:
+                return VK_OPTICAL_FLOW_USAGE_GLOBAL_FLOW_BIT_NV;
+            default:
+                return VK_OPTICAL_FLOW_USAGE_UNKNOWN_NV;
+        }
+    }
+
     bool NvOFInstanceVk::Initialize() {
         // For Vulkan we cannot load `winevulkan.dll` directly, or we may break handle opacity
         m_vk = m_resourceFactory.CreateVulkan("vulkan-1.dll");
@@ -41,6 +58,7 @@ namespace dxvk {
 #define VK_GET_INSTANCE_PROC_ADDR(proc) m_##proc = reinterpret_cast<PFN_##proc>(m_vk->GetInstanceProcAddr(m_vkInstance, #proc))
 
         VK_GET_INSTANCE_PROC_ADDR(vkGetPhysicalDeviceQueueFamilyProperties);
+        VK_GET_INSTANCE_PROC_ADDR(vkGetPhysicalDeviceOpticalFlowImageFormatsNV);
 
 #define VK_GET_DEVICE_PROC_ADDR(proc) m_##proc = reinterpret_cast<PFN_##proc>(m_vk->GetDeviceProcAddr(m_vkDevice, #proc))
 
@@ -66,7 +84,7 @@ namespace dxvk {
         VK_GET_DEVICE_PROC_ADDR(vkCmdOpticalFlowExecuteNV);
 
         // Confirm that OPTICAL_FLOW extension is available
-        if (!m_vkCreateOpticalFlowSessionNV || !m_vkDestroyOpticalFlowSessionNV || !m_vkBindOpticalFlowSessionImageNV || !m_vkCmdOpticalFlowExecuteNV) {
+        if (!m_vkGetPhysicalDeviceOpticalFlowImageFormatsNV || !m_vkCreateOpticalFlowSessionNV || !m_vkDestroyOpticalFlowSessionNV || !m_vkBindOpticalFlowSessionImageNV || !m_vkCmdOpticalFlowExecuteNV) {
             log::info("Missing VK_NV_optical_flow extension!");
             return false;
         }
@@ -95,6 +113,37 @@ namespace dxvk {
             != VK_SUCCESS) {
             return false;
         }
+
+        return true;
+    }
+
+    bool NvOFInstanceVk::GetSurfaceFormatCount(NV_OF_BUFFER_USAGE bufferUsage, NV_OF_MODE ofMode, uint32_t* count) const {
+        auto usage = ToVkOpticalFlowUsage(bufferUsage);
+        if (ofMode != NV_OF_MODE_OPTICALFLOW || !usage)
+            return false;
+
+        VkOpticalFlowImageFormatInfoNV formatInfo{};
+        formatInfo.sType = VK_STRUCTURE_TYPE_OPTICAL_FLOW_IMAGE_FORMAT_INFO_NV;
+        formatInfo.usage = usage;
+
+        return m_vkGetPhysicalDeviceOpticalFlowImageFormatsNV(m_vkPhysicalDevice, &formatInfo, count, nullptr) == VK_SUCCESS;
+    }
+
+    bool NvOFInstanceVk::GetSurfaceFormat(NV_OF_BUFFER_USAGE bufferUsage, NV_OF_MODE ofMode, VkFormat* format) const {
+        uint32_t count = 0;
+        if (!GetSurfaceFormatCount(bufferUsage, ofMode, &count))
+            return false;
+
+        VkOpticalFlowImageFormatInfoNV formatInfo{};
+        formatInfo.sType = VK_STRUCTURE_TYPE_OPTICAL_FLOW_IMAGE_FORMAT_INFO_NV;
+        formatInfo.usage = ToVkOpticalFlowUsage(bufferUsage);
+
+        auto formatProps = std::vector<VkOpticalFlowImageFormatPropertiesNV>(count, {VK_STRUCTURE_TYPE_OPTICAL_FLOW_IMAGE_FORMAT_PROPERTIES_NV, nullptr, VK_FORMAT_UNDEFINED});
+        if (m_vkGetPhysicalDeviceOpticalFlowImageFormatsNV(m_vkPhysicalDevice, &formatInfo, &count, formatProps.data()) != VK_SUCCESS)
+            return false;
+
+        for (uint32_t i = 0; i < count; i++)
+            format[i] = formatProps[i].format;
 
         return true;
     }
