@@ -73,6 +73,8 @@ namespace dxvk {
         VK_GET_DEVICE_PROC_ADDR(vkBindOpticalFlowSessionImageNV);
         VK_GET_DEVICE_PROC_ADDR(vkCmdOpticalFlowExecuteNV);
 
+        InitializeOFProperties();
+
         // Get the OFA queue
         m_vkQueueFamilyIndex = GetVkOFAQueue();
 
