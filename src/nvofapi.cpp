@@ -41,10 +41,18 @@ NVOFAPI_FUNCTION OFSessionInit(NvOFHandle hOf, const NV_OF_INIT_PARAMS* initPara
         return ErrorGeneric(n);
     }
 
-    if (nvOF->InitSession(initParams) != NV_OF_SUCCESS)
-        return ErrorGeneric(n);
-
-    return Success(n);
+    switch (nvOF->InitSession(initParams)) {
+        case NV_OF_SUCCESS:
+            return Success(n);
+        case NV_OF_ERR_INVALID_PTR:
+            return InvalidPtr(n);
+        case NV_OF_ERR_INVALID_PARAM:
+            return InvalidParam(n);
+        case NV_OF_ERR_UNSUPPORTED_FEATURE:
+            return UnsupportedFeature(n);
+        default:
+            return ErrorGeneric(n);
+    }
 }
 
 NVOFAPI_FUNCTION OFSessionDestroy(NvOFHandle hOf) {

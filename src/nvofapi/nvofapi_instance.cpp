@@ -65,8 +65,15 @@ namespace dxvk {
         m_vk->GetPhysicalDeviceProperties2(m_vkInstance, m_vkPhysicalDevice, &deviceProperties2);
     }
 
+    static bool IsGridSizeSupported(VkOpticalFlowGridSizeFlagsNV flags, uint32_t gridSize) {
+        return std::has_single_bit(gridSize) && (flags & gridSize);
+    }
+
     NV_OF_STATUS NvOFInstance::InitSession(const NV_OF_INIT_PARAMS* initParams) {
         static constexpr auto n = FUNC;
+
+        if (!initParams)
+            return NV_OF_ERR_INVALID_PTR;
 
         if (log::tracing())
             log::trace(n,
@@ -84,11 +91,82 @@ namespace dxvk {
                 initParams->enableGlobalFlow,
                 initParams->inputBufferFormat);
 
+        if (initParams->mode == NV_OF_MODE_STEREODISPARITY) {
+            log::info("Stereo disparity mode not supported");
+            return NV_OF_ERR_UNSUPPORTED_FEATURE;
+        }
+
+        static_assert(static_cast<int>(NV_OF_OUTPUT_VECTOR_GRID_SIZE_1) == static_cast<int>(VK_OPTICAL_FLOW_GRID_SIZE_1X1_BIT_NV));
+        static_assert(static_cast<int>(NV_OF_OUTPUT_VECTOR_GRID_SIZE_2) == static_cast<int>(VK_OPTICAL_FLOW_GRID_SIZE_2X2_BIT_NV));
+        static_assert(static_cast<int>(NV_OF_OUTPUT_VECTOR_GRID_SIZE_4) == static_cast<int>(VK_OPTICAL_FLOW_GRID_SIZE_4X4_BIT_NV));
+        static_assert(static_cast<int>(NV_OF_HINT_VECTOR_GRID_SIZE_1) == static_cast<int>(VK_OPTICAL_FLOW_GRID_SIZE_1X1_BIT_NV));
+        static_assert(static_cast<int>(NV_OF_HINT_VECTOR_GRID_SIZE_2) == static_cast<int>(VK_OPTICAL_FLOW_GRID_SIZE_2X2_BIT_NV));
+        static_assert(static_cast<int>(NV_OF_HINT_VECTOR_GRID_SIZE_4) == static_cast<int>(VK_OPTICAL_FLOW_GRID_SIZE_4X4_BIT_NV));
+        static_assert(static_cast<int>(NV_OF_HINT_VECTOR_GRID_SIZE_8) == static_cast<int>(VK_OPTICAL_FLOW_GRID_SIZE_8X8_BIT_NV));
+
+        if (!IsGridSizeSupported(m_ofProps.supportedOutputGridSizes, initParams->outGridSize)) {
+            log::info(str::format("Output grid size ", initParams->outGridSize, " not supported"));
+            return NV_OF_ERR_INVALID_PARAM;
+        }
+
         VkOpticalFlowSessionCreateInfoNV createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_OPTICAL_FLOW_SESSION_CREATE_INFO_NV;
         createInfo.width = initParams->width;
         createInfo.height = initParams->height;
-        createInfo.outputGridSize = VK_OPTICAL_FLOW_GRID_SIZE_4X4_BIT_NV;
+        createInfo.flowVectorFormat = VK_FORMAT_R16G16_SFIXED5_NV;
+        createInfo.outputGridSize = static_cast<VkOpticalFlowGridSizeFlagsNV>(initParams->outGridSize);
+
+        if (initParams->enableOutputCost == NV_OF_TRUE) {
+            if (!m_ofProps.costSupported) {
+                log::info("Output cost not supported");
+                return NV_OF_ERR_UNSUPPORTED_FEATURE;
+            }
+
+            createInfo.flags |= VK_OPTICAL_FLOW_SESSION_CREATE_ENABLE_COST_BIT_NV;
+            createInfo.costFormat = VK_FORMAT_R8_UINT;
+        }
+
+        if (initParams->predDirection == NV_OF_PRED_DIRECTION_BOTH) {
+            if (!m_ofProps.bidirectionalFlowSupported) {
+                log::info("Bidirectional flow not supported");
+                return NV_OF_ERR_UNSUPPORTED_FEATURE;
+            }
+
+            createInfo.flags |= VK_OPTICAL_FLOW_SESSION_CREATE_BOTH_DIRECTIONS_BIT_NV;
+        }
+
+        if (initParams->enableGlobalFlow == NV_OF_TRUE) {
+            if (!m_ofProps.globalFlowSupported) {
+                log::info("Global flow not supported");
+                return NV_OF_ERR_UNSUPPORTED_FEATURE;
+            }
+
+            createInfo.flags |= VK_OPTICAL_FLOW_SESSION_CREATE_ENABLE_GLOBAL_FLOW_BIT_NV;
+        }
+
+        if (initParams->enableRoi == NV_OF_TRUE) {
+            if (!m_ofProps.maxNumRegionsOfInterest) {
+                log::info("Regions of interest not supported");
+                return NV_OF_ERR_UNSUPPORTED_FEATURE;
+            }
+
+            createInfo.flags |= VK_OPTICAL_FLOW_SESSION_CREATE_ALLOW_REGIONS_BIT_NV;
+        }
+
+        if (initParams->enableExternalHints == NV_OF_TRUE) {
+            if (!m_ofProps.hintSupported) {
+                log::info("External hints not supported");
+                return NV_OF_ERR_UNSUPPORTED_FEATURE;
+            }
+
+            if (!IsGridSizeSupported(m_ofProps.supportedHintGridSizes, initParams->hintGridSize)) {
+                log::info(str::format("Hint grid size ", initParams->hintGridSize, " not supported"));
+                return NV_OF_ERR_INVALID_PARAM;
+            }
+
+            createInfo.flags |= VK_OPTICAL_FLOW_SESSION_CREATE_ENABLE_HINT_BIT_NV;
+            createInfo.hintGridSize = static_cast<VkOpticalFlowGridSizeFlagsNV>(initParams->hintGridSize);
+        }
 
         switch (initParams->perfLevel) {
             case NV_OF_PERF_LEVEL_SLOW:
@@ -146,6 +224,13 @@ namespace dxvk {
 
         if (!nvOFImage)
             return NV_OF_ERR_GENERIC;
+
+        if ((bindingPoint == VK_OPTICAL_FLOW_SESSION_BINDING_POINT_COST_NV || bindingPoint == VK_OPTICAL_FLOW_SESSION_BINDING_POINT_BACKWARD_COST_NV)
+            && nvOFImage->Format() != VK_FORMAT_R8_UINT) {
+            thread_local bool alreadyLogged = false;
+            if (!std::exchange(alreadyLogged, true))
+                log::info(str::format("Output cost buffer format ", nvOFImage->Format(), " does not match session cost format ", VK_FORMAT_R8_UINT));
+        }
 
         auto ret = m_vkBindOpticalFlowSessionImageNV(m_vkDevice,
             m_vkOfaSession,
@@ -242,6 +327,7 @@ namespace dxvk {
     void NvOFInstance::RecordCmdBuf(const NV_OF_EXECUTE_INPUT_PARAMS_VK* inParams, NV_OF_EXECUTE_OUTPUT_PARAMS_VK* outParams, VkCommandBuffer cmdBuf) const {
         BindImageToSession(inParams->inputFrame, VK_OPTICAL_FLOW_SESSION_BINDING_POINT_INPUT_NV);
         BindImageToSession(inParams->referenceFrame, VK_OPTICAL_FLOW_SESSION_BINDING_POINT_REFERENCE_NV);
+        BindImageToSession(inParams->externalHints, VK_OPTICAL_FLOW_SESSION_BINDING_POINT_HINT_NV);
         BindImageToSession(outParams->outputBuffer, VK_OPTICAL_FLOW_SESSION_BINDING_POINT_FLOW_VECTOR_NV);
         BindImageToSession(outParams->outputCostBuffer, VK_OPTICAL_FLOW_SESSION_BINDING_POINT_COST_NV);
         BindImageToSession(outParams->bwdOutputBuffer, VK_OPTICAL_FLOW_SESSION_BINDING_POINT_BACKWARD_FLOW_VECTOR_NV);

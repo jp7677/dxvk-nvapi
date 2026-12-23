@@ -37,6 +37,7 @@ namespace dxvk {
         }
 
         [[nodiscard]] VkImageView ImageView() const { return m_imageView; }
+        [[nodiscard]] VkFormat Format() const { return m_format; }
 
         bool Initialize(PFN_vkCreateImageView CreateImageView,
             PFN_vkDestroyImageView DestroyImageView);
