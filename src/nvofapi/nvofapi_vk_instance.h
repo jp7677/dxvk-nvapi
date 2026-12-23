@@ -44,6 +44,9 @@ namespace dxvk {
 
         bool Initialize();
 
+        bool GetSurfaceFormatCount(NV_OF_BUFFER_USAGE bufferUsage, NV_OF_MODE ofMode, uint32_t* count) const;
+        bool GetSurfaceFormat(NV_OF_BUFFER_USAGE bufferUsage, NV_OF_MODE ofMode, VkFormat* format) const;
+
         bool Execute(const NV_OF_EXECUTE_INPUT_PARAMS_VK* inParams, NV_OF_EXECUTE_OUTPUT_PARAMS_VK* outParams);
 
       private:
@@ -60,6 +63,8 @@ namespace dxvk {
         PFN_vkResetCommandBuffer m_vkResetCommandBuffer{};
         PFN_vkBeginCommandBuffer m_vkBeginCommandBuffer{};
         PFN_vkEndCommandBuffer m_vkEndCommandBuffer{};
+
+        PFN_vkGetPhysicalDeviceOpticalFlowImageFormatsNV m_vkGetPhysicalDeviceOpticalFlowImageFormatsNV{};
 
         PFN_vkGetDeviceQueue m_vkGetDeviceQueue{};
         PFN_vkQueueSubmit2 m_vkQueueSubmit2{};
