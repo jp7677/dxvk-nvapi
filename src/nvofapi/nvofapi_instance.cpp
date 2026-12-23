@@ -55,6 +55,16 @@ namespace dxvk {
         return -1;
     }
 
+    void NvOFInstance::InitializeOFProperties() {
+        m_ofProps.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_OPTICAL_FLOW_PROPERTIES_NV;
+
+        VkPhysicalDeviceProperties2 deviceProperties2{};
+        deviceProperties2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+        deviceProperties2.pNext = &m_ofProps;
+
+        m_vk->GetPhysicalDeviceProperties2(m_vkInstance, m_vkPhysicalDevice, &deviceProperties2);
+    }
+
     NV_OF_STATUS NvOFInstance::InitSession(const NV_OF_INIT_PARAMS* initParams) {
         static constexpr auto n = FUNC;
 
@@ -149,16 +159,77 @@ namespace dxvk {
         return NV_OF_SUCCESS;
     }
 
-    NV_OF_STATUS NvOFInstance::GetCaps(NV_OF_CAPS param, uint32_t* capsVal, uint32_t* size) const {
-        if (param == NV_OF_CAPS_SUPPORTED_OUTPUT_GRID_SIZES) {
-            *size = 1;
-            if (capsVal) {
-                *capsVal = NV_OF_OUTPUT_VECTOR_GRID_SIZE_4;
-            }
+    static NV_OF_STATUS WriteGridSizes(VkOpticalFlowGridSizeFlagsNV flags, uint32_t* values, uint32_t size) {
+        if (size < static_cast<uint32_t>(std::popcount(flags)))
+            return NV_OF_ERR_INVALID_PTR;
 
-            // XXX[ljm] query VkPhysicalDevice for actual support
-            return NV_OF_SUCCESS;
+        for (; flags; flags &= flags - 1)
+            *values++ = 1U << std::countr_zero(flags);
+
+        return NV_OF_SUCCESS;
+    }
+
+    NV_OF_STATUS NvOFInstance::GetCaps(NV_OF_CAPS param, uint32_t* capsVal, uint32_t* size) const {
+        // NVIDIA's implementation returns this status for insufficient size as well
+        if (!size || (capsVal && !*size))
+            return NV_OF_ERR_INVALID_PTR;
+
+        if (!capsVal) {
+            switch (param) {
+                case NV_OF_CAPS_SUPPORTED_OUTPUT_GRID_SIZES:
+                    *size = std::popcount(m_ofProps.supportedOutputGridSizes);
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_SUPPORTED_HINT_GRID_SIZES:
+                    *size = std::popcount(m_ofProps.supportedHintGridSizes);
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_SUPPORT_HINT_WITH_OF_MODE:
+                case NV_OF_CAPS_SUPPORT_HINT_WITH_ST_MODE:
+                case NV_OF_CAPS_WIDTH_MIN:
+                case NV_OF_CAPS_HEIGHT_MIN:
+                case NV_OF_CAPS_WIDTH_MAX:
+                case NV_OF_CAPS_HEIGHT_MAX:
+                case NV_OF_CAPS_SUPPORT_ROI:
+                case NV_OF_CAPS_SUPPORT_ROI_MAX_NUM:
+                    *size = 1;
+                    return NV_OF_SUCCESS;
+                default:
+                    break;
+            }
+        } else {
+            switch (param) {
+                case NV_OF_CAPS_SUPPORTED_OUTPUT_GRID_SIZES:
+                    return WriteGridSizes(m_ofProps.supportedOutputGridSizes, capsVal, *size);
+                case NV_OF_CAPS_SUPPORTED_HINT_GRID_SIZES:
+                    return WriteGridSizes(m_ofProps.supportedHintGridSizes, capsVal, *size);
+                case NV_OF_CAPS_SUPPORT_HINT_WITH_OF_MODE:
+                    *capsVal = m_ofProps.hintSupported;
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_SUPPORT_HINT_WITH_ST_MODE:
+                    *capsVal = 0;
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_WIDTH_MIN:
+                    *capsVal = m_ofProps.minWidth;
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_HEIGHT_MIN:
+                    *capsVal = m_ofProps.minHeight;
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_WIDTH_MAX:
+                    *capsVal = m_ofProps.maxWidth;
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_HEIGHT_MAX:
+                    *capsVal = m_ofProps.maxHeight;
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_SUPPORT_ROI:
+                    *capsVal = m_ofProps.maxNumRegionsOfInterest > 0;
+                    return NV_OF_SUCCESS;
+                case NV_OF_CAPS_SUPPORT_ROI_MAX_NUM:
+                    *capsVal = m_ofProps.maxNumRegionsOfInterest;
+                    return NV_OF_SUCCESS;
+                default:
+                    break;
+            }
         }
+
         return NV_OF_ERR_GENERIC;
     }
 

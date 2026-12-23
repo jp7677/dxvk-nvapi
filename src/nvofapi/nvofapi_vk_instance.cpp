@@ -71,6 +71,8 @@ namespace dxvk {
             return false;
         }
 
+        InitializeOFProperties();
+
         // Get the OFA queue
         VkCommandPoolCreateInfo createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;

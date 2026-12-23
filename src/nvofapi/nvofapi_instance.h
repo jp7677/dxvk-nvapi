@@ -62,6 +62,7 @@ namespace dxvk {
         VkInstance m_vkInstance{};
         VkPhysicalDevice m_vkPhysicalDevice{};
         VkDevice m_vkDevice{};
+        VkPhysicalDeviceOpticalFlowPropertiesNV m_ofProps{};
 
         VkOpticalFlowSessionNV m_vkOfaSession{};
         PFN_vkCreateOpticalFlowSessionNV m_vkCreateOpticalFlowSessionNV{};
@@ -74,5 +75,6 @@ namespace dxvk {
         PFN_vkGetPhysicalDeviceQueueFamilyProperties m_vkGetPhysicalDeviceQueueFamilyProperties{};
 
         [[nodiscard]] uint32_t GetVkOFAQueue() const;
+        void InitializeOFProperties();
     };
 }
