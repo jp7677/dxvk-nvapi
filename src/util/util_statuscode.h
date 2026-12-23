@@ -193,9 +193,19 @@ namespace dxvk {
         return NV_OF_ERR_INVALID_PTR;
     }
 
+    inline NV_OF_STATUS InvalidParam(const std::string_view logMessage) {
+        log::info(str::format("<-", logMessage, ": Invalid Parameter"));
+        return NV_OF_ERR_INVALID_PARAM;
+    }
+
     inline NV_OF_STATUS InvalidVersion(const std::string_view logMessage) {
         log::info(str::format("<-", logMessage, ": Invalid Version"));
         return NV_OF_ERR_INVALID_VERSION;
+    }
+
+    inline NV_OF_STATUS UnsupportedFeature(const std::string_view logMessage) {
+        log::info(str::format("<-", logMessage, ": Unsupported Feature"));
+        return NV_OF_ERR_UNSUPPORTED_FEATURE;
     }
 
     inline NV_OF_STATUS ErrorGeneric(const std::string_view logMessage) {
