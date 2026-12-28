@@ -54,6 +54,9 @@ namespace dxvk {
         static std::unordered_map<NVDX_ObjectHandle, NvU32> m_cubinSmemMap;
         static std::mutex m_cubinSmemMutex;
 
+        static std::map<std::pair<ID3D12DeviceExt5*, std::thread::id>, NvShaderExtnSlotSpace> m_shaderExtnSlotSpacesMap;
+        static std::mutex m_shaderExtnSlotSpacesMutex;
+
         static std::optional<bool> m_cubin64bitSupportAvailable;
 
         LONGLONG m_creationTimestamp{};

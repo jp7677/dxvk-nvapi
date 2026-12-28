@@ -9,18 +9,19 @@ namespace dxvk {
     std::unordered_map<NVDX_ObjectHandle, NvU32> NvapiD3d12Device::m_cubinSmemMap;
     std::mutex NvapiD3d12Device::m_cubinSmemMutex;
 
+    std::map<std::pair<ID3D12DeviceExt5*, std::thread::id>, NvapiD3d12Device::NvShaderExtnSlotSpace> NvapiD3d12Device::m_shaderExtnSlotSpacesMap;
+    std::mutex NvapiD3d12Device::m_shaderExtnSlotSpacesMutex;
+
     std::optional<bool> NvapiD3d12Device::m_cubin64bitSupportAvailable;
 
-    thread_local std::map<ID3D12DeviceExt5*, NvapiD3d12Device::NvShaderExtnSlotSpace> m_shaderExtnSlotSpaces;
-
     void NvapiD3d12Device::Reset() {
-        std::scoped_lock lock{m_mutex, m_cubinSmemMutex};
+        std::scoped_lock lock{m_mutex, m_cubinSmemMutex, m_shaderExtnSlotSpacesMutex};
         LARGE_INTEGER count;
         QueryPerformanceCounter(&count);
         m_resetTimestamp.store(count.QuadPart, std::memory_order_release);
         m_cubinSmemMap.clear();
+        m_shaderExtnSlotSpacesMap.clear();
         m_cubin64bitSupportAvailable.reset();
-        m_shaderExtnSlotSpaces.clear(); // Keep in mind that this one is thread-local
     }
 
     bool NvapiD3d12Device::Cubin64bitSupportAvailable(NvapiResourceFactory* factory, NvapiAdapterRegistry* registry) {
@@ -217,15 +218,21 @@ namespace dxvk {
         if (localThread) {
             LARGE_INTEGER count;
             QueryPerformanceCounter(&count);
-            m_shaderExtnSlotSpaces.insert_or_assign(m_vkd3dDevice, NvShaderExtnSlotSpace{.timestamp = count.QuadPart, .uavSlot = uavSlot, .uavSpace = uavSpace});
+
+            std::scoped_lock lock(m_shaderExtnSlotSpacesMutex);
+            m_shaderExtnSlotSpacesMap.insert_or_assign(
+                std::make_pair(m_vkd3dDevice, std::this_thread::get_id()),
+                NvShaderExtnSlotSpace{.timestamp = count.QuadPart, .uavSlot = uavSlot, .uavSpace = uavSpace});
         }
 
         return m_vkd3dDevice->SetNvShaderExtnSlotSpace(uavSlot, uavSpace, localThread);
     }
 
     NvapiD3d12Device::NvShaderExtnSlotSpace NvapiD3d12Device::GetThreadLocalNvShaderExtnSlotSpace() const {
-        auto it = m_shaderExtnSlotSpaces.find(m_vkd3dDevice);
-        return it != m_shaderExtnSlotSpaces.end() && it->second.timestamp > m_creationTimestamp && it->second.timestamp > m_resetTimestamp.load(std::memory_order_acquire)
+        std::scoped_lock lock(m_shaderExtnSlotSpacesMutex);
+
+        auto it = m_shaderExtnSlotSpacesMap.find(std::make_pair(m_vkd3dDevice, std::this_thread::get_id()));
+        return it != m_shaderExtnSlotSpacesMap.end() && it->second.timestamp > m_creationTimestamp && it->second.timestamp > m_resetTimestamp.load(std::memory_order_acquire)
             ? it->second
             : NvShaderExtnSlotSpace{.timestamp = 0, .uavSlot = 0xffffffff, .uavSpace = 0};
     }
